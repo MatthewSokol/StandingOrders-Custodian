@@ -116,7 +116,7 @@ problems); finished sections start closed, and a section with an open problem or
 <summary><b>2 Smoke, then acceptance</b> · 0 / 2 sections</summary>
 
 <details open>
-<summary><b>2.1 Smoke</b> (standing) · 0 / 8</summary>
+<summary><b>2.1 Smoke</b> (standing) · 0 / 9</summary>
 
 - [ ] 2.1.1 `<env> snapshot pre-<version>` `auto executed · game closed` `auto validated · snapshot saved`
 - [ ] 2.1.2 A new player's setup: `<env> profile clean --addon StandingOrders_Custodian --addon !BugGrabber` (no saved data, and BugSack starts with no errors; restore brings the old ones back), then `<env> profile only StandingOrders_Custodian !BugGrabber BugSack` (every other addon off) `auto executed · game closed` `auto validated · wow-env status`
@@ -127,6 +127,7 @@ problems); finished sections start closed, and a section with an open problem or
 - [ ] 2.1.7 `<env> restore` puts your saved marks and every addon's on/off state back `auto executed · after you say the clean install is done` `auto validated · restore verified`
 - [ ] 2.1.8 Upgrade: start the game and log in with your own data and addons: your marks are back, `/soc selftest` passes, no Custodian errors `auto validated · saved self-test and BugGrabber`
 - [ ] 2.1.9 Chat logging (`sm-chatlog`): a fresh install starts at Off; your saved Basic or Verbose stays after updates (here: `/soc log` still says what you had chosen), and the settings dropdown (advanced options > Chat) offers Off, Basic and Verbose; the zip under test (3.7) says Off and offers Off and Basic. `/soc log off` quiets Custodian's own lines (the red error still shows), `/soc log basic` brings them back
+- [ ] 2.1.10 The bare command and help (`sm-help`): `/soc` alone opens the settings (no command list in chat); `/soc help` and `/soc ?` list the commands; `/soc frobnicate` prints one line pointing to `/soc help`
 
 </details>
 
