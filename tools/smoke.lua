@@ -82,6 +82,23 @@ CHECK("the old global still works for Vendor, Mail and the config addon", Standi
 CHECK("/soc is the command and /soq is gone", SlashCmdList.SOC ~= nil and SLASH_SOC1 == "/soc" and SlashCmdList.SOQ == nil)
 CHECK("/custodian is the backup command", SLASH_SOC2 == "/custodian")
 CHECK("slash command: /soc only (the old /faves is gone)", SLASH_SOC1 == "/soc" and SLASH_SOQ2 == nil)
+do -- the bare command and help (wow-mod-dev ui.md 6)
+  local opened, open = false, KS.OpenSettings
+  KS.OpenSettings = function() opened = true end
+  CHAT = {}
+  CALL("/soc", SlashCmdList.SOC, "")
+  CHECK("/soc alone opens the settings, no command list", opened and not CHAT_HAS("Commands ("))
+  KS.OpenSettings = open
+  CHAT = {}
+  CALL("/soc help", SlashCmdList.SOC, "help")
+  CHECK("/soc help lists the commands", CHAT_HAS("Commands ("))
+  CHAT = {}
+  CALL("/soc ?", SlashCmdList.SOC, "?")
+  CHECK("/soc ? does too", CHAT_HAS("Commands ("))
+  CHAT = {}
+  CALL("/soc frobnicate", SlashCmdList.SOC, "frobnicate")
+  CHECK("an unknown word prints one line pointing to help", #CHAT == 1 and CHAT_HAS("Unknown command") and CHAT_HAS("/soc help"), CHAT[1])
+end
 CHECK("auto-mark settings default on", KS.GetAuto("grayJunk") and KS.GetAuto("matsMail") and KS.GetAuto("keepReceived"))
 
 -- Auto-marks on what's in the bags at login
