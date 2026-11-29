@@ -8,6 +8,7 @@ gets its own version, and a release publishes one of them.
 
 ### Changed
 
+- **`/soc` alone opens the settings** instead of printing every command; `/soc help` (or `/soc ?`) lists them, and a mistyped command says so in one line.
 - **Chat logging levels:** Off, Basic and Verbose (`/soc log off|basic|verbose`, or Chat logging in the advanced options of `/soc settings`). Off shows only warnings and replies to your commands; Basic adds Custodian's own messages (auto-marks, buybacks, blocked actions, Alt+Click replies); Verbose adds debugging detail. Off by default, and your choice is never reset (Back to simple leaves it); if you had turned 1.1.0's chat messages on, you're at Basic. `/soc chat on|off` and `/soc debug` still work.
 
 ### Added
