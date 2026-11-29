@@ -41,7 +41,7 @@ dry run only finds the id and checks the token.
 
 ## Release checklist (step 3)
 
-**Waiting since the last release (1.1.0): 5 changes, 7 rows.**
+**Waiting since the last release (1.1.0): 7 changes, 9 rows.**
 
 To tick rows off, use the **Custodian Release Checklist** page (https://claude.ai/artifact/Nu3af5cDhQkgSfLGdWM3bt, private to you): ticks, Problem and Override buttons, saved into the page. `node tools/checklist-page.js <out.html> --state <state.json>` builds it from this checklist and `TESTING.md` (each 2.2 group's `TESTING.md` rows written out), keeping the page's ticks; Claude republishes it whenever the checklist changes.
 
@@ -113,6 +113,20 @@ problems); finished sections start closed, and a section with an open problem or
 </details>
 
 <details open>
+<summary><b>2.2.6 The bare command: /soc opens the settings</b> (#58) · open · 0 / 1</summary>
+
+- [ ] 2.2.6.1 Standing row 2.1.10 (`sm-help`): `/soc` opens the settings, `/soc help` and `/soc ?` list the commands, an unknown word points to help
+
+</details>
+
+<details open>
+<summary><b>2.2.7 README: What makes Custodian different</b> (#59) · open · 0 / 1</summary>
+
+- [ ] 2.2.7.1 Read What makes Custodian different (README, and 3.9.1's CurseForge text): every bullet is true of the build you're testing
+
+</details>
+
+<details open>
 <summary><b>2 Smoke, then acceptance</b> · 0 / 2 sections</summary>
 
 <details open>
@@ -132,7 +146,7 @@ problems); finished sections start closed, and a section with an open problem or
 </details>
 
 <details open>
-<summary><b>2.2 Acceptance: changes since the last release</b> · 0 / 7</summary>
+<summary><b>2.2 Acceptance: changes since the last release</b> · 0 / 9</summary>
 
 One group per unit of work, added when the work starts; the candidate version goes in its header once it merges. Rows
 point at `TESTING.md` rows (the regression suite), so a group is done when those rows are. No Custodian row is journal-proven
