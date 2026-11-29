@@ -34,7 +34,6 @@ function KS.AdvancedOn()
     if AUTO_LABELS[key] and (KS.GetAuto(key) and true or false) ~= KS.AUTO_DEFAULTS[key] then out[#out + 1] = AUTO_LABELS[key] end
   end
   if KS.GetScope() == "char" then out[#out + 1] = "new marks for this character only" end
-  if KS.GetChat() then out[#out + 1] = "messages in chat" end
   local size, anchor, alpha = KS.GetIconStyle()
   local d = KS.ICON_DEFAULTS
   if size ~= d.size or anchor ~= d.anchor or alpha ~= d.alpha or (d.style and KS.GetIconStyleName and KS.GetIconStyleName() ~= d.style) then
@@ -54,7 +53,7 @@ function KS.ResetToSimple()
     if AUTO_LABELS[key] then KS.SetAuto(key, KS.AUTO_DEFAULTS[key]) end
   end
   KS.SetScope("account")
-  KS.SetChat(false)
+  -- Chat logging isn't touched: your saved level is never reset (wow-mod-dev 1.13.0).
   for key, value in pairs(KS.ICON_DEFAULTS) do KS.SetIconStyle(key, value) end
   for _, set in ipairs(KS.EquipmentSets()) do KS.SetSetChoice(set.id, "default") end
   KS.SetSetChoice(nil, L.LOCK)
