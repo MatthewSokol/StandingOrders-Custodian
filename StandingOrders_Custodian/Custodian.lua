@@ -2478,10 +2478,10 @@ local TESTS = {
     local apiOk = KS.LEVELS.MAIL == MAIL and KS.LEVELS.NORMAL == 2 and KS.LEVELS.CONFIRM == 3
     d[#d + 1] = Detail("LEVELS numbers other addons rely on", apiOk and "unchanged" or "CHANGED", apiOk and "pass" or "fail")
     d[#d + 1] = Detail("bank blocked from", NAMES[GUARD_FROM.bank], GUARD_FROM.bank == ONME and "pass" or "fail")
-    -- Chat logging (ChatLog.lua): a known level; with no saved choice, basic in a dev build and off in a release.
+    -- Chat logging (ChatLog.lua): a known level; with no saved choice, off on every build.
     local chosen = db and db.chatLog
     local level = KS.ChatLevel()
-    local chatOk = KS.CHAT_LEVEL_NAMES[level] ~= nil and (chosen ~= nil or level == (KS.IsDevBuild() and "basic" or "off"))
+    local chatOk = KS.CHAT_LEVEL_NAMES[level] ~= nil and (chosen ~= nil or level == "off")
     d[#d + 1] = Detail("chat logging", ("%s (%s, %s build)"):format(level, chosen and "chosen" or "default",
       KS.IsDevBuild() and "dev" or "release"), chatOk and "pass" or "fail")
     local devOk = KS.IsDevVersion("@project-version@") and KS.IsDevVersion("v1.1.0-9-g5cf6270")
@@ -2640,7 +2640,7 @@ local function RegisterMechanic()
       debug = {
         type = "toggle", name = "Debug messages", order = 1,
         get = function() return KS.ChatLevel() == "verbose" end,
-        set = function(_, v) KS.SetChatLevel(v and "verbose" or nil) end,
+        set = function(_, v) KS.SetVerbose(v and true or false) end,
       },
     },
   })
@@ -2805,7 +2805,7 @@ SlashCmdList.SOC = function(msg)
   elseif cmd == "selftest" or cmd == "test" then
     KS.SelfTest()
   elseif cmd == "debug" then
-    KS.SetChatLevel(KS.ChatLevel() ~= "verbose" and "verbose" or nil) -- /soc debug: verbose on and off
+    KS.SetVerbose(KS.ChatLevel() ~= "verbose") -- /soc debug: verbose on, and back to your level
     Print("Chat logging: %s.", KS.CHAT_LEVEL_NAMES[KS.ChatLevel()])
   else
     Help()
@@ -2858,7 +2858,7 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
     db.autoSeen = db.autoSeen or db.autoMailSeen or {} -- item IDs the auto-marks have decided on
     db.autoMarked = db.autoMarked or {}  -- item ID -> the level auto-marks gave it
     for id in pairs(db.autoMailed or {}) do db.autoMarked[id] = db.autoMarked[id] or MAIL end
-    KS.MigrateChat(db) -- 1.1.0's chat and debug switches become chat logging levels (ChatLog.lua)
+    KS.MigrateChat(db, fresh) -- 1.1.0's chat and debug switches become chat logging levels (ChatLog.lua)
     KS.InitClick(db, fresh) -- the Alt+Click sequence: the Quick loop when new, 1.0.0's clicks otherwise
     db.auto = db.auto or {}
     if db.autoMail == false and db.auto.boeMail == nil then db.auto.boeMail = false end
