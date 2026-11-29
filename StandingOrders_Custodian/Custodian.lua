@@ -2852,8 +2852,12 @@ SlashCmdList.SOC = function(msg)
   elseif cmd == "debug" then
     KS.SetVerbose(KS.ChatLevel() ~= "verbose") -- /soc debug: verbose on, and back to your level
     Print("Chat logging: %s.", KS.CHAT_LEVEL_NAMES[KS.ChatLevel()])
-  else
+  elseif cmd == "" then -- /soc alone opens the settings (wow-mod-dev ui.md 6); the list is /soc help
+    KS.OpenSettings()
+  elseif cmd == "help" or cmd == "?" then
     Help()
+  else
+    Print("Unknown command \"%s\". /soc help lists the commands.", cmd)
   end
 end
 
