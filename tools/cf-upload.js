@@ -68,5 +68,6 @@ async function gameVersions() {
   if (!r.ok) fail(`upload: ${r.status} ${body.slice(0, 500)}`);
   const id = JSON.parse(body).id;
   console.log(`Uploaded as ${releaseType}, file id ${id}. CurseForge reviews it before players get it.`);
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `file_id=${id}\n`);
   summary(`**CurseForge file id: ${id}** (${metadata.displayName}, ${releaseType}). Promoting it to Release later uses this id.`);
 })().catch((e) => fail(e.stack || String(e)));
