@@ -41,7 +41,7 @@ dry run only finds the id and checks the token.
 
 ## Release checklist (step 3)
 
-**Waiting since the last release (1.1.0): 7 changes, 9 rows.**
+**Waiting since the last release (1.1.0): 8 changes, 11 rows.**
 
 To tick rows off, use the **Custodian Release Checklist** page (https://claude.ai/artifact/Nu3af5cDhQkgSfLGdWM3bt, private to you): ticks, Problem and Override buttons, saved into the page. `node tools/checklist-page.js <out.html> --state <state.json>` builds it from this checklist and `TESTING.md` (each 2.2 group's `TESTING.md` rows written out), keeping the page's ticks; Claude republishes it whenever the checklist changes.
 
@@ -127,6 +127,14 @@ problems); finished sections start closed, and a section with an open problem or
 </details>
 
 <details open>
+<summary><b>2.2.8 Helper functions onto KS (151 of 200 top-level locals)</b> (#60) · open · 0 / 2</summary>
+
+- [ ] 2.2.8.1 No change in game: after `/reload`, `/soc selftest` passes, Alt+Click marks, selling a Locked item is bought back, no Lua errors
+- [ ] 2.2.8.2 Upgrade from 1.1.0's saved data (for the release; with 2.1.8): a SavedVariables file with 1.1.0's chat on (`chat = true`) or debug on comes up at Basic or Verbose (`db.chatLog`), the old keys gone (#54); and `/soc` alone opens the settings instead of listing the commands, `/soc help` lists them (#58)
+
+</details>
+
+<details open>
 <summary><b>2 Smoke, then acceptance</b> · 0 / 2 sections</summary>
 
 <details open>
@@ -146,7 +154,7 @@ problems); finished sections start closed, and a section with an open problem or
 </details>
 
 <details open>
-<summary><b>2.2 Acceptance: changes since the last release</b> · 0 / 9</summary>
+<summary><b>2.2 Acceptance: changes since the last release</b> · 0 / 11</summary>
 
 One group per unit of work, added when the work starts; the candidate version goes in its header once it merges. Rows
 point at `TESTING.md` rows (the regression suite), so a group is done when those rows are. No Custodian row is journal-proven
