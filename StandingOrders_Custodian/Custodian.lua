@@ -2781,6 +2781,15 @@ end
 local LEVEL_CMDS = { junk = JUNK, disenchant = KS.LEVELS.DISENCHANT, de = KS.LEVELS.DISENCHANT, mail = MAIL, normal = NORMAL, lock = LOCK, locked = LOCK, onme = ONME, always = ONME }
 if CONFIRM_ENABLED then LEVEL_CMDS.confirm = CONFIRM end
 
+-- Every /soc word (the level words above included), for other addons: Standing Orders: Vendor forwards /sov <word> to
+-- Custodian when the word is here, so a new word needs no change there. Add each new command word to this list too
+-- (the smoke test checks that the handler knows every one).
+KS.COMMANDS = {}
+for _, word in ipairs({ "help", "?", "settings", "config", "options", "list", "marks", "mark", "sets", "set", "scope",
+  "icon", "icons", "click", "clicks", "altclick", "automail", "chat", "log", "debug", "highlight", "intro", "protect",
+  "status", "selftest", "test", "simple", "why", "confirm" }) do KS.COMMANDS[word] = true end
+for word in pairs(LEVEL_CMDS) do KS.COMMANDS[word] = true end
+
 -- /custodian always works: another addon (Pocket Social - Forever) also uses /soc, and which one wins is up to load order.
 SLASH_SOC1 = "/soc"
 SLASH_SOC2 = "/custodian"
@@ -2856,6 +2865,8 @@ SlashCmdList.SOC = function(msg)
     KS.OpenSettings()
   elseif cmd == "help" or cmd == "?" then
     KS.Help()
+  elseif KS.COMMANDS[cmd] then -- a known word without what it needs (/soc scope, /soc lock)
+    Print("/soc %s needs more: /soc help shows how to use it.", cmd)
   else
     Print("Unknown command \"%s\". /soc help lists the commands.", cmd)
   end

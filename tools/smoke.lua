@@ -1117,3 +1117,29 @@ local undefined = {}
 for k in pairs(UNDEFINED) do undefined[#undefined + 1] = k end
 table.sort(undefined)
 print("info: globals Custodian looked for that the stub doesn't have: " .. table.concat(undefined, ", "))
+
+-- Last, since some words toggle things (debug, highlight): KS.COMMANDS lists every /soc word, and the handler
+-- knows each one.
+do
+  -- Typed alone: a word that needs an argument (scope, a level, ...) says what's missing; any other word must do its
+  -- own thing, so a listed word the handler doesn't know shows up as "needs more" where it shouldn't.
+  local NEEDS = { scope = true, altclick = true, automail = true }
+  for word in pairs({ junk = 1, disenchant = 1, de = 1, mail = 1, normal = 1, lock = 1, locked = 1, onme = 1, always = 1 }) do NEEDS[word] = true end
+  local open, wrong, n = KS.OpenSettings, {}, 0
+  KS.OpenSettings = function() end
+  for word in pairs(KS.COMMANDS or {}) do
+    n = n + 1
+    if word ~= "simple" and word ~= "intro" and word ~= "protect" then -- these ask first or open the intro (tested above)
+      CHAT = {}
+      CALL("/soc " .. word, SlashCmdList.SOC, word)
+      local short = CHAT_HAS("needs more")
+      if CHAT_HAS("Unknown command") or short ~= (NEEDS[word] == true) then wrong[#wrong + 1] = word end
+    end
+  end
+  KS.OpenSettings = open
+  CHECK("KS.COMMANDS lists the words, levels and sets included", n >= 30 and KS.COMMANDS.locked and KS.COMMANDS.always and KS.COMMANDS.onme and KS.COMMANDS.de and KS.COMMANDS.highlight and KS.COMMANDS.selftest, n)
+  CHECK("the slash handler knows every word in KS.COMMANDS", #wrong == 0, table.concat(wrong, " "))
+  CHAT = {}
+  CALL("/soc scope", SlashCmdList.SOC, "scope")
+  CHECK("a known word missing what it needs says so", CHAT_HAS("/soc scope needs more"), CHAT[1])
+end
