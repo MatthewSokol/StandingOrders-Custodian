@@ -34,7 +34,8 @@ $rest = $changelog.Substring($start.Index)
 $prev = $null
 if ($tag) {
     $ErrorActionPreference = "Continue"
-    $prev = git -C $root describe --tags --abbrev=0 --match "v[0-9]*" "$tag^" 2>$null
+    # The previous release: a plain vX.Y.Z tag (no suffix such as -test, not a candidate/ tag).
+    $prev = git -C $root describe --tags --abbrev=0 --match "v[0-9]*.[0-9]*.[0-9]*" --exclude "*-*" "$tag^" 2>$null
     $ErrorActionPreference = "Stop"
 }
 $next = if ($prev) { "(?m)^## \[" + [regex]::Escape(($prev -replace '^v', '')) + "\]" } elseif ($tag) { "(?!)" } else { "(?m)(?<!\A)^## \[" }
