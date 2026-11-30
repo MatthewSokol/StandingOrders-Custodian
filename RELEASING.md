@@ -11,6 +11,17 @@ The release pipeline, start to finish. Claude runs it when you say you're ready 
 5. **Together:** reach a **green run**: `node tools/green.js --game` ends with `GREEN`, and the in-game checks in `TESTING.md` are done.
 6. **Claude:** gives you the steps to deploy to CurseForge (and any other sites you choose).
 
+**Beta, then promote:** every candidate ships as a **Beta** (`CF_RELEASE_TYPE` stays `beta`), pushed by Claude once
+its [beta] rows pass (your standing OK, unless the check shows a blocking bug in core functionality, the upgrade or the
+new functionality). Pushing a plain `vX.Y.Z` tag on main runs `.github/workflows/release.yml`: it builds and checks
+the zip, uploads it to CurseForge, and makes a GitHub prerelease for the tag with the zip and a `CurseForge file: <id>`
+line, since CurseForge's API can't list a project's files. A Beta reaches only players who opt in (CurseForge app or
+WowUp: the addon's release type or channel set to Beta). **Promoting** that Beta to Release needs your go-ahead and
+keeps the same file and version: `gh workflow run promote.yml -f version=x.y.z -f dry_run=false`
+(`.github/workflows/promote.yml`) finds the id in the GitHub release, switches the CurseForge file to Release
+(`tools/cf-promote.js`, the upload API's `update-file`) and marks the GitHub release as a full release. Its default
+dry run only finds the id and checks the token.
+
 ## Lessons learned from earlier releases
 
 | Lesson | Where it's enforced |
