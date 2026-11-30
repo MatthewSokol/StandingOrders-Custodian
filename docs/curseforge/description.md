@@ -12,6 +12,14 @@ Part of **Standing Orders**, a set of addons that deal with the items you've alr
 
 Custodian's marks and guards work today on their own; Junk and Mail marks are what Vendor and Mail will act on when they're out.
 
+## What makes Custodian different
+
+- **Every way to lose an item is guarded:** selling (bought straight back), disenchanting, prospecting and milling, destroying, trading and mailing. Always on me also keeps an item out of the bank.
+- **More than locked or not:** Junk, Disenchant, Mail, Locked and Always on me. The same marks tell Standing Orders: Vendor what to sell and Standing Orders: Mail what to send.
+- **Account wide, per character or per copy:** a soulbound item is marked per copy, so the one you wear stays Locked while a spare of the same item can go.
+- **Auto-marks that know your character:** grays, soulbound gear this class can't use, crafting materials none of your professions need, and BoE gear to mail to your bank alt (each rule can be switched off).
+- **Works where you look:** Blizzard bags and seven bag addons, Baganator and BetterBags included, plus one Marked items window with search.
+
 Other addons use its API through the `StandingOrdersCustodian` global (see below); its folder is `StandingOrders_Custodian`.
 
 ## Item levels
@@ -95,7 +103,7 @@ Everything else (the vendor, destroy, trade, mail and bank guards, auto-marks, t
 
 ## Marking one specific copy of an item
 
-Not supported yet: marks are per item ID, so every copy of an item shares a level. It's planned for a later version.
+Supported since 1.2.0: Alt+Click a soulbound item, or set **Default marking** to Per copy, and the mark is for that exact copy (see Item levels).
 
 ## For addon developers using Mechanic
 
