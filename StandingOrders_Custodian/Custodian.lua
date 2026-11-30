@@ -327,7 +327,7 @@ local VERB = { sell = "sold", trade = "traded", mail = "mailed", destroy = "dest
 local passes = {} -- itemID -> { expires = GetTime(), window = "merchant"|"trade"|"mail"|nil }
 
 -- True when the item has a pass for this action. peek: just look (the disenchant blocker), don't use it.
-local function UsePass(id, action, peek)
+function KS.UsePass(id, action, peek)
   local p = passes[id]
   if not p or (not p.window and GetTime() > p.expires) then return false end
   if peek then return true end
@@ -343,7 +343,7 @@ function KS.ClearPasses(window)
   end
 end
 
-local function AskToAllow(id, link, action)
+function KS.AskToAllow(id, link, action)
   if not (StaticPopupDialogs and StaticPopup_Show) then return end
   StaticPopupDialogs.SOC_CONFIRM = StaticPopupDialogs.SOC_CONFIRM or {
     text = "|T" .. KS.ICON .. ":32:32|t\n%s is on hold.\n\nAllow it to be %s once? Then do it again.", -- pipes:ok (an inline texture)
@@ -365,7 +365,7 @@ function KS.Guard(id, link, action, level)
   local keepFromVendor = level == KS.LEVELS.DISENCHANT and action == "sell" -- Disenchant: only selling stops
   if not keepFromVendor and level < (GUARD_FROM[action] or CONFIRM) then return false end
   link = link or ItemLink(id)
-  if level == CONFIRM and UsePass(id, action) then return false end
+  if level == CONFIRM and KS.UsePass(id, action) then return false end
   local msg
   if keepFromVendor then
     msg = ("%s is marked Disenchant. Disenchant it, or lower it to Junk to sell it (/soc junk <item>)."):format(link)
@@ -379,11 +379,11 @@ function KS.Guard(id, link, action, level)
   -- The red error on screen always shows; its copy in chat is one of Custodian's own messages.
   UIErrorsFrame:AddMessage(msg, 1, 0.2, 0.2)
   KS.Notify("|cffff4040%s|r", msg)
-  if level == CONFIRM then AskToAllow(id, link, action) end
+  if level == CONFIRM then KS.AskToAllow(id, link, action) end
   Log("blocked %s of item %d (level %s)", action, id, NAMES[level])
   return true
 end
-KS.HasPass = function(id) return UsePass(id, nil, true) end
+KS.HasPass = function(id) return KS.UsePass(id, nil, true) end
 
 -- One-time move of levels kept by SellAll 1.0 betas (SellAllDB.items). Existing Custodian levels win.
 -- Returns how many items were brought over.
@@ -415,7 +415,7 @@ local SET_LEVELS = { confirm = CONFIRM_ENABLED and CONFIRM or nil, lock = LOCK, 
 function KS.GetSetDefault() return Effective((db and db.setDefault) or LOCK) end
 function KS.GetSetChoice(setID) return Effective((cdb and cdb.sets[setID]) or "default") end
 
-local function LevelForSet(setID)
+function KS.LevelForSet(setID)
   local choice = KS.GetSetChoice(setID)
   if choice == "default" then choice = KS.GetSetDefault() end
   return choice ~= "off" and choice or nil
@@ -438,7 +438,7 @@ function KS.RefreshSets()
   wipe(setNameOf)
   local E = C_EquipmentSet
   for _, set in ipairs(KS.EquipmentSets()) do
-    local level = LevelForSet(set.id)
+    local level = KS.LevelForSet(set.id)
     local ok, items = pcall(E.GetItemIDs, set.id)
     local ignored = E.GetIgnoredSlots and select(2, pcall(E.GetIgnoredSlots, set.id))
     for slot, itemID in pairs(level and ok and type(items) == "table" and items or {}) do
@@ -467,7 +467,7 @@ function KS.SetChoiceText(choice)
   return LevelText(choice)
 end
 
-local function ListSets()
+function KS.ListSets()
   local sets = KS.EquipmentSets()
   Print("Equipment sets protect their items. Default for sets: %s.", KS.SetChoiceText(KS.GetSetDefault()))
   if #sets == 0 then print("  This character has no equipment sets.") end
@@ -480,7 +480,7 @@ local function SetsCommand(rest)
   local w = word and word:lower()
   if w == "confirm" and not CONFIRM_ENABLED then return Err(CONFIRM_LATER) end
   local choice = (w == "off" or w == "default") and w or SET_LEVELS[w or ""]
-  if rest == "" or not choice then return ListSets() end
+  if rest == "" or not choice then return KS.ListSets() end
   if target == "" or target:lower() == "default" then
     if choice == "default" then
       return Err(CONFIRM_ENABLED and "The default for sets can be confirm, lock, onme or off." or "The default for sets can be lock, onme or off.")
@@ -506,7 +506,7 @@ KS.SetsCommand = SetsCommand
 
 local rescuing = false
 
-local function RescueBuyback()
+function KS.RescueBuyback()
   if rescuing or not merchantOpen then return end
   if KS.ScanCopies then KS.ScanCopies() end -- so a marked copy sold just now is known (CopyTrack.lua)
   for i = GetNumBuybackItems(), 1, -1 do
@@ -522,7 +522,7 @@ local function RescueBuyback()
       if sold and KS.CopyBoughtBack then KS.CopyBoughtBack(sold) end
       C_Timer.After(0.7, function()
         rescuing = false
-        RescueBuyback()
+        KS.RescueBuyback()
       end)
       return
     end
@@ -535,7 +535,7 @@ local function QueueRescue()
   rescueQueued = true
   C_Timer.After(0.2, function()
     rescueQueued = false
-    RescueBuyback()
+    KS.RescueBuyback()
   end)
 end
 
@@ -585,7 +585,7 @@ end
 KS.BankBags = BankBags -- for Copies.lua and CopyTrack.lua
 
 -- Puts the item on the cursor into the first normal player bag with room. True when it landed.
-local function PutInBags()
+function KS.PutInBags()
   for bag = 0, NUM_BAGS do
     local free, bagType = C.GetContainerNumFreeSlots(bag)
     if free and free > 0 and (bagType == 0 or bagType == nil) then
@@ -615,7 +615,7 @@ local function RescueBank()
         busy = true -- still moving into the bank: look again shortly
       elseif info and info.itemID and KS.GetSlotLevel(bag, slot) >= ONME then
         C.PickupContainerItem(bag, slot)
-        if not PutInBags() then
+        if not KS.PutInBags() then
           ClearCursor() -- puts it back where it was
           if not warnedFull[info.itemID] then
             warnedFull[info.itemID] = true
@@ -669,7 +669,7 @@ local targetStart = -1  -- GetTime() when the current targeting cursor appeared
 local wasTargeting = false
 local destructiveNames  -- localized spell name (lower case) -> spell ID, built on first use
 
-local function SpellNameAndID(spell)
+function KS.SpellNameAndID(spell)
   if spell == nil then return end
   if C_Spell and C_Spell.GetSpellInfo then
     local info = C_Spell.GetSpellInfo(spell)
@@ -680,7 +680,7 @@ local function SpellNameAndID(spell)
   end
 end
 
-local function IsDestructive(id, name)
+function KS.IsDestructive(id, name)
   if id then
     for _, d in ipairs(DESTRUCTIVE_SPELLS) do
       if d == id then return true, d end
@@ -689,7 +689,7 @@ local function IsDestructive(id, name)
   if not destructiveNames then
     destructiveNames = {}
     for _, d in ipairs(DESTRUCTIVE_SPELLS) do
-      local n = SpellNameAndID(d)
+      local n = KS.SpellNameAndID(d)
       if n then destructiveNames[n:lower()] = d end
     end
   end
@@ -700,7 +700,7 @@ end
 local function Record(kind, spell)
   local name, id
   if kind == "spell" then
-    name, id = SpellNameAndID(spell)
+    name, id = KS.SpellNameAndID(spell)
     if not name and type(spell) == "string" then name = spell end
     if not id and type(spell) == "number" then id = spell end
   end
@@ -712,7 +712,7 @@ local function Record(kind, spell)
   end
 end
 
-local function HookCasts()
+function KS.HookCasts()
   hooksecurefunc("CastSpellByName", function(spell)
     if type(spell) ~= "string" then return end
     spell = spell:gsub("^!", "")
@@ -760,7 +760,7 @@ local function HookCasts()
   end
 end
 
-local function OnSpellCastChanged()
+function KS.OnSpellCastChanged()
   local now = SpellIsTargeting()
   if now and not wasTargeting then targetStart = GetTime() end
   wasTargeting = now
@@ -777,7 +777,7 @@ local function TargetingKind()
   -- The record counts only if it came from the cast that put this cursor up (same moment).
   if r and math.abs(r.time - targetStart) <= 1 then
     if r.kind == "spell" then
-      local destructive, d = IsDestructive(r.id, r.name)
+      local destructive, d = KS.IsDestructive(r.id, r.name)
       if destructive then return "destructive", d, "recorded cast" end
       return "safe", r.id, "recorded cast"
     elseif r.kind == "item" or r.kind == "craft" then
@@ -790,7 +790,7 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Guard: destroy (hide the delete confirmation and put the item back)
 
-local function HookDestroy()
+function KS.HookDestroy()
   if not StaticPopup_Show then return end
   hooksecurefunc("StaticPopup_Show", function(which)
     if not DELETE_POPUPS[which] then return end
@@ -807,7 +807,7 @@ end
 
 -- The last trade slot, "Will not be traded", only shows an item to the other player (to enchant it, say): it stays
 -- yours, so it's never checked.
-local function CheckTrade(slot)
+function KS.CheckTrade(slot)
   if slot == (TRADE_ENCHANT_SLOT or MAX_TRADE_ITEMS or 7) then return end
   local link = GetTradePlayerItemLink(slot)
   if link and KS.Guard(LinkID(link), link, "trade", KS.LockedCopyLevel(LinkID(link))) then
@@ -817,7 +817,7 @@ local function CheckTrade(slot)
   end
 end
 
-local function CheckMail()
+function KS.CheckMail()
   for i = 1, ATTACHMENTS_MAX_SEND or 12 do
     local link = GetSendMailItemLink(i)
     if link and KS.Guard(LinkID(link), link, "mail", KS.LockedCopyLevel(LinkID(link))) then
@@ -1009,7 +1009,7 @@ local function PostClick(btn)
   btn.favesHandled, btn.favesNoSplit = nil, nil
 end
 
-local function HookButton(btn)
+function KS.HookButton(btn)
   if hooked[btn] then return end
   hooked[btn] = true
   hookedCount = hookedCount + 1
@@ -1023,7 +1023,7 @@ local function UpdateFrame(frame)
   -- On Forever the enumerator can yield empty slots (nil): skip them rather than stop with an error.
   for _, btn in frame:EnumerateValidItems() do
     if type(btn) == "table" then
-      HookButton(btn)
+      KS.HookButton(btn)
       UpdateButton(btn)
     end
   end
@@ -1031,7 +1031,7 @@ end
 
 -- Not ContainerFrameUtil_EnumerateContainerFrames: it builds its list lazily, and building it from
 -- addon code taints it.
-local function BagFrames()
+function KS.BagFrames()
   local frames = {}
   if ContainerFrameCombinedBags then frames[#frames + 1] = ContainerFrameCombinedBags end
   for i = 1, NUM_CONTAINER_FRAMES or 13 do
@@ -1047,7 +1047,7 @@ end
 -- a secure right-click button). adapter.clickFrames(btn) names them; their Alt+clicks count as the item
 -- button's. Only Alt+clicks, so a plain right-click (use the item) or one during targeting is untouched.
 local overlayHooked = setmetatable({}, { __mode = "k" })
-local function HookOverlays(adapter, btn)
+function KS.HookOverlays(adapter, btn)
   if not adapter.clickFrames then return end
   local ok, frames = pcall(adapter.clickFrames, btn)
   if not ok or type(frames) ~= "table" then return end
@@ -1060,19 +1060,19 @@ local function HookOverlays(adapter, btn)
   end
 end
 
-local function AdoptButton(adapter, btn)
+function KS.AdoptButton(adapter, btn)
   if type(btn) ~= "table" or not btn.HookScript then return end
   btn.favesAdapter = adapter
-  HookButton(btn)
-  HookOverlays(adapter, btn)
+  KS.HookButton(btn)
+  KS.HookOverlays(adapter, btn)
   UpdateButton(btn)
 end
 
-local function HookBagAddons()
+function KS.HookBagAddons()
   for _, adapter in ipairs(bagAddons) do
     local ok, loaded = pcall(adapter.loaded)
     if not adapter.active and ok and loaded then
-      local hooked, err = pcall(adapter.hook, function(btn) AdoptButton(adapter, btn) end)
+      local hooked, err = pcall(adapter.hook, function(btn) KS.AdoptButton(adapter, btn) end)
       adapter.active, adapter.failed = hooked, not hooked
       Log(hooked and "%s support on" or "%s support failed: %s", adapter.name, tostring(err))
     end
@@ -1090,16 +1090,16 @@ function KS.BagAddonStatus()
 end
 
 function RefreshBags()
-  for _, frame in ipairs(BagFrames()) do UpdateFrame(frame) end
+  for _, frame in ipairs(KS.BagFrames()) do UpdateFrame(frame) end
   for btn in pairs(hooked) do
     if btn.favesAdapter then UpdateButton(btn) end
   end
 end
 KS.RefreshBagIcons = RefreshBags -- for Copies.lua
 
-local function HookBags()
-  HookBagAddons()
-  for _, frame in ipairs(BagFrames()) do
+function KS.HookBags()
+  KS.HookBagAddons()
+  for _, frame in ipairs(KS.BagFrames()) do
     if frame.UpdateItems then hooksecurefunc(frame, "UpdateItems", UpdateFrame) end
     frame:HookScript("OnShow", function(self)
       C_Timer.After(0, function() UpdateFrame(self) end)
@@ -1116,14 +1116,14 @@ local blockers = {}      -- item button -> blocker
 local anyBlocker = false
 local blockSpell         -- spell ID of the current cursor, when known
 
-local function BlockAction()
+function KS.BlockAction()
   if blockSpell == 31252 then return "prospect" end
   if blockSpell == 51005 then return "mill" end
   if blockSpell == 13262 then return "disenchant" end
   return "use that spell on"
 end
 
-local function GetBlocker(btn)
+function KS.GetBlocker(btn)
   local b = blockers[btn]
   if b then return b end
   b = CreateFrame("Button", nil, btn)
@@ -1138,7 +1138,7 @@ local function GetBlocker(btn)
     local info = bag and slot and C.GetContainerItemInfo(bag, slot)
     -- The blocker takes the click; it can't cancel the cursor (SpellStopTargeting is protected here).
     Log("blocker caught click on %s", info and info.hyperlink or "?")
-    if info then KS.Guard(info.itemID, info.hyperlink, BlockAction(), KS.GetSlotLevel(bag, slot)) end
+    if info then KS.Guard(info.itemID, info.hyperlink, KS.BlockAction(), KS.GetSlotLevel(bag, slot)) end
   end)
   b:SetScript("OnEnter", function(self)
     local bag, slot = ButtonSlot(btn)
@@ -1155,7 +1155,7 @@ end
 
 local watchTargeting = false
 
-local function UpdateBlockers()
+function KS.UpdateBlockers()
   local targeting = SpellIsTargeting()
   if targeting and not watchTargeting then
     -- Also caught here in case CURRENT_SPELL_CAST_CHANGED didn't fire for this cursor.
@@ -1183,7 +1183,7 @@ local function UpdateBlockers()
       want = (info and info.itemID and KS.GetSlotLevel(bag, slot) >= CONFIRM and not KS.HasPass(info.itemID)) and true or false
     end
     if want then
-      GetBlocker(btn):Show()
+      KS.GetBlocker(btn):Show()
       anyBlocker = true
     elseif blockers[btn] then
       blockers[btn]:Hide()
@@ -1197,12 +1197,12 @@ watcher:SetScript("OnUpdate", function(_, elapsed)
   sinceUpdate = sinceUpdate + elapsed
   if sinceUpdate < 0.05 then return end
   sinceUpdate = 0
-  UpdateBlockers()
+  KS.UpdateBlockers()
 end)
 
 -- Last line of defence for diagnosis: a destructive cast was sent at a protected item anyway.
-local function OnSpellcastSent(target, spellID)
-  if not IsDestructive(spellID) then return end
+function KS.OnSpellcastSent(target, spellID)
+  if not KS.IsDestructive(spellID) then return end
   Log("destructive cast sent: spell %s on '%s'", tostring(spellID), tostring(target))
   if not target or target == "" then return end
   for bag = 0, NUM_BAGS do
@@ -1262,7 +1262,7 @@ function KS.SetAuto(key, on)
   if on then KS.QueueAutoMark() end
 end
 
-local function HeldByVendorFlip(id)
+function KS.HeldByVendorFlip(id)
   local VF = _G.VendorFlip
   if not (VF and VF.IsHeld) then return false end
   local ok, held = pcall(VF.IsHeld, id)
@@ -1340,7 +1340,7 @@ end
 -- Professions for this pass of auto-marks: what the client says plus every one whose recipes we've
 -- read. nil when neither is known yet.
 local profState
-local function ProfessionState()
+function KS.ProfessionState()
   if profState ~= nil then return profState or nil end
   local detected = MyProfessions()
   if not detected and not next(cdb.scanned) then
@@ -1356,9 +1356,9 @@ local function ProfessionState()
 end
 
 -- true when this character's professions use the item, false when none do, nil when it can't tell yet.
-local function UsedHere(id, subclassID)
+function KS.UsedHere(id, subclassID)
   if cdb.recipeMats[id] then return true end
-  local state = ProfessionState()
+  local state = KS.ProfessionState()
   if not state then return nil end
   if #state.unscanned == 0 then return false end
   local could = SUBCLASS_PROFS[subclassID]
@@ -1371,7 +1371,7 @@ end
 
 -- The reagents of a profession's known recipes, from its window. Mail marks this character's
 -- auto-marks put on items it turns out to use come off again.
-local function RecordRecipes(prof, mats)
+function KS.RecordRecipes(prof, mats)
   if not (cdb and prof and prof ~= "" and next(mats)) then return end
   local count, new = 0, 0
   for id in pairs(mats) do
@@ -1405,12 +1405,12 @@ local function RecordRecipes(prof, mats)
   end
 end
 
-local function AddReagent(mats, link)
+function KS.AddReagent(mats, link)
   local id = LinkID(link)
   if id then mats[id] = true end
 end
 
-local function ScanTradeSkill()
+function KS.ScanTradeSkill()
   if IsTradeSkillLinked and IsTradeSkillLinked() then return end -- someone else's
   local mats, prof = {}, nil
   if GetNumTradeSkills and GetTradeSkillLine and (GetNumTradeSkills() or 0) > 0 then
@@ -1418,7 +1418,7 @@ local function ScanTradeSkill()
     for i = 1, GetNumTradeSkills() do
       local _, kind = GetTradeSkillInfo(i)
       if kind ~= "header" and kind ~= "subheader" then
-        for r = 1, (GetTradeSkillNumReagents(i) or 0) do AddReagent(mats, GetTradeSkillReagentItemLink(i, r)) end
+        for r = 1, (GetTradeSkillNumReagents(i) or 0) do KS.AddReagent(mats, GetTradeSkillReagentItemLink(i, r)) end
       end
     end
   elseif C_TradeSkillUI and C_TradeSkillUI.GetAllRecipeIDs and C_TradeSkillUI.GetRecipeSchematic then
@@ -1437,25 +1437,25 @@ local function ScanTradeSkill()
       end
     end
   end
-  RecordRecipes(prof, mats)
+  KS.RecordRecipes(prof, mats)
 end
 
 -- The Craft window (Enchanting on older clients).
-local function ScanCraft()
+function KS.ScanCraft()
   if not (GetNumCrafts and GetCraftReagentItemLink) then return end
   local prof = (GetCraftDisplaySkillLine and GetCraftDisplaySkillLine()) or (GetCraftName and GetCraftName())
   local mats = {}
   for i = 1, (GetNumCrafts() or 0) do
     local _, _, kind = GetCraftInfo(i)
     if kind ~= "header" then
-      for r = 1, (GetCraftNumReagents(i) or 0) do AddReagent(mats, GetCraftReagentItemLink(i, r)) end
+      for r = 1, (GetCraftNumReagents(i) or 0) do KS.AddReagent(mats, GetCraftReagentItemLink(i, r)) end
     end
   end
-  RecordRecipes(prof, mats)
+  KS.RecordRecipes(prof, mats)
 end
 
 local scanQueued = {}
-local function QueueScan(fn)
+function KS.QueueScan(fn)
   if scanQueued[fn] then return end
   scanQueued[fn] = true
   C_Timer.After(0.3, function()
@@ -1534,7 +1534,7 @@ end
 -- The level the rules give an item, false when the rules leave it alone for good, or nil when it
 -- can't be decided yet (item data not loaded, or the deciding rule is off: decide again later).
 -- The second value is "char" when the decision is for this character only.
-local function AutoLevel(info, bag, slot)
+function KS.AutoLevel(info, bag, slot)
   local id = info.itemID
   local name, _, _, _, minLevel, _, _, _, equipLoc, _, _, classID, subclassID, bindType, _, _, isCrafting = GetItemInfo(id)
   if not name then return nil end
@@ -1563,7 +1563,7 @@ local function AutoLevel(info, bag, slot)
   if crafting then
     if info.isBound or bindType == BIND_ON_PICKUP then return false end
     if not auto.matsMail then return nil end
-    local used = UsedHere(id, subclassID)
+    local used = KS.UsedHere(id, subclassID)
     if used == nil then return nil end
     if used then return false, "char" end
     return MAIL, "char"
@@ -1592,7 +1592,7 @@ end
 
 -- An item this character got on purpose: auto-marks leave it alone here, and an auto-mark already
 -- made on another character is overridden with Normal for this one.
-local function OverrideHere(id, link, how)
+function KS.OverrideHere(id, link, how)
   local mine = cdb.autoMarked[id]
   if mine and cdb.items[id] == mine then
     cdb.items[id] = nil
@@ -1611,12 +1611,12 @@ local function KeepHere(id, link, how)
   if not (db and cdb and id) or not db.auto.keepReceived then return end
   cdb.kept[id] = how
   Log("kept item %d here: %s", id, how)
-  OverrideHere(id, link, how)
+  KS.OverrideHere(id, link, how)
 end
 
 -- Auto-marks on per-character items (from before they were left alone, or before a vendor showed
 -- that an item is sold there) are taken off again.
-local function DropPersonalAutoMarks()
+function KS.DropPersonalAutoMarks()
   local n, tools = 0, 0
   -- Both account-wide and this character's own auto-marks (older builds marked crafting materials,
   -- Light Feathers among them, Mail per character). Profession tools too: 1.0.0 marked white ones Junk.
@@ -1640,7 +1640,7 @@ local function DropPersonalAutoMarks()
 end
 
 -- Trade goods this vendor sells become per-character items.
-local function LearnVendorMats()
+function KS.LearnVendorMats()
   if not (db and GetMerchantNumItems) then return end
   local new = 0
   for i = 1, GetMerchantNumItems() do
@@ -1652,13 +1652,13 @@ local function LearnVendorMats()
   end
   if new > 0 then
     Log("learned %d vendor trade goods", new)
-    DropPersonalAutoMarks()
+    KS.DropPersonalAutoMarks()
   end
 end
 
 -- Crafting materials used to be marked Mail for all characters. They're per character now, so the
 -- old marks come off once and every character decides again.
-local function MigrateAutoMarks()
+function KS.MigrateAutoMarks()
   if (db.autoVersion or 1) >= 2 then return end
   local n = 0
   for id, level in pairs(db.autoMarked) do
@@ -1680,7 +1680,7 @@ end
 
 local tradeOpen = false
 
-local function AutoMark()
+function KS.AutoMark()
   if not db or tradeOpen then return end
   local marked = { [JUNK] = {}, [MAIL] = {}, here = {}, junkHere = {} }
   profState = nil
@@ -1689,10 +1689,10 @@ local function AutoMark()
       local info = C.GetContainerItemInfo(bag, slot)
       local id = info and info.itemID
       if id and cdb.kept[id] and db.auto.keepReceived then
-        OverrideHere(id, info.hyperlink, cdb.kept[id]) -- catches marks made on another character since
+        KS.OverrideHere(id, info.hyperlink, cdb.kept[id]) -- catches marks made on another character since
       elseif id and not db.autoSeen[id] and not cdb.autoSeen[id] and not KS.GetItemScope(id)
-          and not HeldByVendorFlip(id) and not setLevelOf[id] then
-        local level, scope = AutoLevel(info, bag, slot)
+          and not KS.HeldByVendorFlip(id) and not setLevelOf[id] then
+        local level, scope = KS.AutoLevel(info, bag, slot)
         local here = scope == "char"
         if level ~= nil then (here and cdb.autoSeen or db.autoSeen)[id] = true end
         if level then
@@ -1726,12 +1726,12 @@ function KS.QueueAutoMark(delay)
   autoQueued = true
   C_Timer.After(delay or 0.5, function()
     autoQueued = false
-    AutoMark()
+    KS.AutoMark()
   end)
 end
 
 -- Where items you got on purpose come from.
-local function OnTakeMail(index, attach)
+function KS.OnTakeMail(index, attach)
   if not (db and index) then return end
   local _, _, sender, _, _, _, _, _, _, _, _, canReply, isGM = GetInboxHeaderInfo(index)
   local invoice = GetInboxInvoiceInfo and GetInboxInvoiceInfo(index)
@@ -1747,16 +1747,16 @@ local function OnTakeMail(index, attach)
   end
 end
 
-local function KeepTradeItems()
+function KS.KeepTradeItems()
   for i = 1, (MAX_TRADABLE_ITEMS or 6) do
     local link = GetTradeTargetItemLink(i)
     if link then KeepHere(LinkID(link), link, "got it in a trade") end
   end
 end
 
-local function HookReceipts()
-  if TakeInboxItem then hooksecurefunc("TakeInboxItem", OnTakeMail) end
-  if AutoLootMailItem then hooksecurefunc("AutoLootMailItem", function(index) OnTakeMail(index) end) end
+function KS.HookReceipts()
+  if TakeInboxItem then hooksecurefunc("TakeInboxItem", KS.OnTakeMail) end
+  if AutoLootMailItem then hooksecurefunc("AutoLootMailItem", function(index) KS.OnTakeMail(index) end) end
   if BuyMerchantItem then
     hooksecurefunc("BuyMerchantItem", function(index)
       local link = GetMerchantItemLink(index)
@@ -1838,7 +1838,7 @@ local AUTO_TEXT = {
   keepReceived = "Except items you got on purpose: traded, bought (AH or vendor) or mailed to you by a player",
 }
 
-local function CreatePanel()
+function KS.CreatePanel()
   -- The settings page is a fixed-size canvas, so everything sits in a scroll frame: `outer` is what
   -- the game shows, `panel` is the scrolling content (sized to fit by FitPanel below).
   local outer = CreateFrame("Frame", "SOCustodianSettings")
@@ -2186,7 +2186,7 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Tooltip line
 
-local function HookTooltip()
+function KS.HookTooltip()
   if not (TooltipDataProcessor and Enum and Enum.TooltipDataType) then return end
   TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tip, data)
     local level = KS.GetLevel(data and data.id)
@@ -2322,7 +2322,7 @@ end
 -- One bag list entry: green with its own icon and a check at the end when Custodian is hooked into it (no
 -- "(in use)" words, so "Bagnonium (was Combuctor)" stays on one line), white with its own icon when it's
 -- installed, gray with a gray dot when it isn't. Only an addon in use gets a check.
-local function BagEntry(entry)
+function KS.BagEntry(entry)
   local label, folder, old = entry[1], entry[2], entry[3]
   if not folder then return Tex(PATHS.bag) .. " " .. label .. " " .. Colored(MUTED, "(built in)") end
   local was = old and (" " .. Colored(MUTED, "(was " .. old .. ")")) or ""
@@ -2344,7 +2344,7 @@ function KS.IntroText(view)
   local out = {}
   for _, line in ipairs(view == "short" and UI.ShortLines() or UI.FullLines()) do out[#out + 1] = line[1] end
   if view ~= "short" then
-    for _, entry in ipairs(BAG_LIST) do out[#out + 1] = BagEntry(entry) end
+    for _, entry in ipairs(BAG_LIST) do out[#out + 1] = KS.BagEntry(entry) end
   end
   return table.concat(out, "\n")
 end
@@ -2389,7 +2389,7 @@ function UI.Layout()
       local col, row = (i - 1) % 2, math.floor((i - 1) / 2)
       fs:ClearAllPoints()
       fs:SetPoint("TOPLEFT", 28 + col * 222, y - row * 22)
-      fs:SetText(BagEntry(entry))
+      fs:SetText(KS.BagEntry(entry))
       fs:Show()
     end
     y = y - math.ceil(#BAG_LIST / 2) * 22
@@ -2571,7 +2571,7 @@ local TESTS = {
         local want = s.want
         if s.rule and not db.auto[s.rule] then want = false end
         local info = { itemID = s.id, quality = quality, hasNoValue = (sellPrice or 0) == 0, isBound = false }
-        local got = AutoLevel(info)
+        local got = KS.AutoLevel(info)
         local ok = (got or false) == want
         d[#d + 1] = Detail(name .. " (" .. s.why .. ")", got and NAMES[got] or (got == nil and "undecided" or "left alone"),
           ok and "pass" or "fail")
@@ -2648,7 +2648,7 @@ function KS.SelfTest(quiet)
   return summary
 end
 
-local function RegisterMechanic()
+function KS.RegisterMechanic()
   local LS = _G.LibStub
   local ML = LS and LS("MechanicLib-1.0", true)
   if not (ML and ML.Register) then return end
@@ -2689,7 +2689,7 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Slash commands
 
-local function ListItems()
+function KS.ListItems()
   local any = false
   for _, level in ipairs(ORDER) do
     for _, scope in ipairs({ "account", "char" }) do
@@ -2711,7 +2711,7 @@ end
 local ANCHOR_WORDS = { bottomleft = "BOTTOMLEFT", topleft = "TOPLEFT", topright = "TOPRIGHT", bottomright = "BOTTOMRIGHT", center = "CENTER" }
 
 -- /soc icon [size <percent> | position <corner or center> | opacity <percent> | reset]
-local function IconCommand(rest)
+function KS.IconCommand(rest)
   local key, value = rest:lower():match("^(%a*)%s*(%S*)$")
   local ok = key ~= nil
   if key == "size" then ok = KS.SetIconStyle("size", value)
@@ -2727,7 +2727,7 @@ local function IconCommand(rest)
   Print("Mark icons: %s, %d%% of the button's width, %s, %d%% opaque.", KS.ICON_STYLE_NAMES[KS.GetIconStyleName()], size, (ANCHOR_TEXT[anchor] or anchor):lower(), alpha)
 end
 
-local function Help()
+function KS.Help()
   Print("Commands (/custodian works the same as /soc):")
   print("  /soc junk||disenchant||mail||normal||lock||onme <item link or ID> [char||account] - set an item's level (disenchant: kept from vendors, free to disenchant)")
   print("  /soc list [search] - the Marked items window: search, then change any mark (/soc list print: in chat)")
@@ -2752,7 +2752,7 @@ local function Help()
   print("  Alt+Shift+Left-click moves a mark between all characters and this character only.")
 end
 
-local function Status()
+function KS.Status()
   Print("Status:")
   local on = {}
   for _, key in ipairs(AUTO_KEYS) do if KS.GetAuto(key) then on[#on + 1] = key end end
@@ -2805,7 +2805,7 @@ SlashCmdList.SOC = function(msg)
     Print("New marks now go to %s (soulbound items: always the copy).", rest == "char" and "this character only"
       or rest == "copy" and "just the copy you Alt+Click" or "all characters")
   elseif cmd == "icon" or cmd == "icons" then
-    IconCommand(rest)
+    KS.IconCommand(rest)
   elseif cmd == "settings" or cmd == "config" or cmd == "options" then
     KS.OpenSettings()
   elseif cmd == "automail" and (rest == "on" or rest == "off") then -- older command: both Mail rules
@@ -2813,9 +2813,9 @@ SlashCmdList.SOC = function(msg)
     KS.SetAuto("matsMail", rest == "on")
     Print("Auto-marking Mail (BoE items and crafting materials) is %s.", rest)
   elseif cmd == "list" or cmd == "marks" then
-    if rest == "print" then ListItems() else KS.ShowMarkList(rest ~= "" and rest or nil) end
+    if rest == "print" then KS.ListItems() else KS.ShowMarkList(rest ~= "" and rest or nil) end
   elseif cmd == "status" then
-    Status()
+    KS.Status()
   elseif cmd == "intro" or cmd == "protect" then
     KS:ShowIntro()
   elseif cmd == "mark" then
@@ -2855,7 +2855,7 @@ SlashCmdList.SOC = function(msg)
   elseif cmd == "" then -- /soc alone opens the settings (wow-mod-dev ui.md 6); the list is /soc help
     KS.OpenSettings()
   elseif cmd == "help" or cmd == "?" then
-    Help()
+    KS.Help()
   else
     Print("Unknown command \"%s\". /soc help lists the commands.", cmd)
   end
@@ -2927,26 +2927,26 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
     end
     if not ANCHOR_TEXT[db.icon.anchor] then db.icon.anchor = ICON_DEFAULTS.anchor end
   elseif event == "PLAYER_LOGIN" then
-    HookBags()
-    HookCasts()
-    HookTooltip()
-    HookDestroy()
-    HookReceipts()
-    CreatePanel()
+    KS.HookBags()
+    KS.HookCasts()
+    KS.HookTooltip()
+    KS.HookDestroy()
+    KS.HookReceipts()
+    KS.CreatePanel()
     KS.RefreshSets()
-    RegisterMechanic()
+    KS.RegisterMechanic()
     -- Ask for the self-test sample items now so they're loaded when a test runs.
     if C_Item and C_Item.RequestLoadItemDataByID then
       for _, sample in ipairs(SAMPLES) do C_Item.RequestLoadItemDataByID(sample.id) end
     end
-    DropPersonalAutoMarks()
-    MigrateAutoMarks()
+    KS.DropPersonalAutoMarks()
+    KS.MigrateAutoMarks()
     KS.QueueAutoMark(5)
     if db.introSeen ~= INTRO_VERSION then C_Timer.After(4, function() KS:ShowIntro() end) end
     C_Timer.After(5, KS.OfferQuickLoop) -- 1.0.0 players only, once, after the intro
     C_Timer.After(6, KS.CheckWrapWarning) -- after the other Standing Orders addons have loaded their settings
   elseif event == "MERCHANT_SHOW" then
-    LearnVendorMats()
+    KS.LearnVendorMats()
     merchantOpen = true
     QueueRescue()
   elseif event == "EQUIPMENT_SETS_CHANGED" then
@@ -2957,7 +2957,7 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
     KS.ClearPasses("merchant")
     merchantOpen = false
   elseif event == "MERCHANT_UPDATE" then
-    LearnVendorMats()
+    KS.LearnVendorMats()
     QueueRescue()
   elseif event == "BANKFRAME_OPENED" then
     bankOpen = true
@@ -2969,22 +2969,22 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
   elseif event == "PLAYERBANKSLOTS_CHANGED" or event == "BANK_TABS_CHANGED" then
     QueueBankRescue()
   elseif event == "CURRENT_SPELL_CAST_CHANGED" then
-    OnSpellCastChanged()
+    KS.OnSpellCastChanged()
   elseif event == "UNIT_SPELLCAST_SENT" then
-    OnSpellcastSent(arg2, arg4) -- unit, target, castGUID, spellID
+    KS.OnSpellcastSent(arg2, arg4) -- unit, target, castGUID, spellID
   elseif event == "BAG_UPDATE_DELAYED" then
     RefreshBags()
     KS.QueueAutoMark()
     if merchantOpen then QueueRescue() end
     if bankOpen then QueueBankRescue() end
   elseif event == "TRADE_SKILL_SHOW" or event == "TRADE_SKILL_UPDATE" or event == "TRADE_SKILL_LIST_UPDATE" then
-    QueueScan(ScanTradeSkill)
+    KS.QueueScan(KS.ScanTradeSkill)
   elseif event == "CRAFT_SHOW" or event == "CRAFT_UPDATE" then
-    QueueScan(ScanCraft)
+    KS.QueueScan(KS.ScanCraft)
   elseif event == "TRADE_SHOW" then
     tradeOpen = true -- no auto-marks until the trade is over and its items are known
   elseif event == "TRADE_ACCEPT_UPDATE" then
-    if arg1 == 1 or arg2 == 1 then KeepTradeItems() end
+    if arg1 == 1 or arg2 == 1 then KS.KeepTradeItems() end
   elseif event == "TRADE_CLOSED" then
     KS.ClearPasses("trade")
     C_Timer.After(1, function()
@@ -2992,8 +2992,8 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
       KS.QueueAutoMark()
     end)
   elseif event == "TRADE_PLAYER_ITEM_CHANGED" then
-    if arg1 then CheckTrade(arg1) end
+    if arg1 then KS.CheckTrade(arg1) end
   elseif event == "MAIL_SEND_INFO_UPDATE" then
-    CheckMail()
+    KS.CheckMail()
   end
 end)
