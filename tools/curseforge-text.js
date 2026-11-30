@@ -29,5 +29,13 @@ text = text.replace(/ \[docs\/specific-item-instances\.md\]\(docs\/specific-item
 const left = text.match(/\]\((?!https?:)[^)]+\)|<img /g);
 if (left) { console.error("Repo-relative links left: " + left.join(", ")); process.exit(1); }
 const out = path.join(root, "docs", "curseforge", tag ? "description-live.md" : "description.md");
+// --check (CI): fail when the file isn't what the README makes, instead of writing it. Line endings don't count.
+if (process.argv.includes("--check")) {
+  const norm = (s) => s.replace(/\r\n/g, "\n");
+  const have = fs.existsSync(out) ? norm(fs.readFileSync(out, "utf8")) : "";
+  if (have !== norm(text)) { console.error(path.relative(root, out) + " is out of date: run node tools/curseforge-text.js"); process.exit(1); }
+  console.log(path.relative(root, out) + " is up to date");
+  process.exit(0);
+}
 fs.writeFileSync(out, text);
 console.log("Wrote " + path.relative(root, out) + " (" + text.length + " characters)");

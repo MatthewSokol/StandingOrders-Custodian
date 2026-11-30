@@ -1,0 +1,24 @@
+# Offline checks on every push: tools/green.js (Lua syntax, Lua 5.1 limits, TOC, the smoke tests in a Lua VM, chat
+# pipes, commit times; the character-name scan needs this PC's WTF folder, so here it only warns), and the CurseForge
+# description is up to date with the README. In-game testing still happens in your game (TESTING.md).
+name: Checks
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm --prefix tools install --no-audit --no-fund
+      - run: node tools/green.js
+      - name: The CurseForge description is up to date with the README
+        run: node tools/curseforge-text.js --check
