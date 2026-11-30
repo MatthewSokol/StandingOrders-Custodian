@@ -41,7 +41,7 @@ dry run only finds the id and checks the token.
 
 ## Release checklist (step 3)
 
-**Waiting since the last release (1.1.0): 8 changes, 11 rows.**
+**Waiting since the last release (1.1.0): 9 changes, 12 rows.**
 
 To tick rows off, use the **Custodian Release Checklist** page (https://claude.ai/artifact/Nu3af5cDhQkgSfLGdWM3bt, private to you): ticks, Problem and Override buttons, saved into the page. `node tools/checklist-page.js <out.html> --state <state.json>` builds it from this checklist and `TESTING.md` (each 2.2 group's `TESTING.md` rows written out), keeping the page's ticks; Claude republishes it whenever the checklist changes.
 
@@ -135,6 +135,13 @@ problems); finished sections start closed, and a section with an open problem or
 </details>
 
 <details open>
+<summary><b>2.2.9 KS.COMMANDS for other addons</b> (#61) · open · 0 / 1</summary>
+
+- [ ] 2.2.9.1 `/soc scope` alone says what's missing (not Unknown command); with Standing Orders: Vendor's forwarding build, `/sov locked <shift-clicked item>` marks the item Locked
+
+</details>
+
+<details open>
 <summary><b>2 Smoke, then acceptance</b> · 0 / 2 sections</summary>
 
 <details open>
@@ -154,7 +161,7 @@ problems); finished sections start closed, and a section with an open problem or
 </details>
 
 <details open>
-<summary><b>2.2 Acceptance: changes since the last release</b> · 0 / 11</summary>
+<summary><b>2.2 Acceptance: changes since the last release</b> · 0 / 12</summary>
 
 One group per unit of work, added when the work starts; the candidate version goes in its header once it merges. Rows
 point at `TESTING.md` rows (the regression suite), so a group is done when those rows are. No Custodian row is journal-proven
