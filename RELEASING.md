@@ -1,5 +1,7 @@
 # Releasing Custodian
 
+**Tiers** (wow-mod-dev 1.16.0): **[beta]** rows are the bar for shipping a candidate as a CurseForge Beta (clean install, upgrade from the last release, the core guard, the headline new feature); **[release]** rows are the bar for promoting that Beta to Release (each new feature's main row, and the saved-data upgrades), with no open problem and a few days in Beta without a new bug; **[backlog]** rows never block: a failure becomes a fix in the next Beta. Feature ideas aren't test rows: they live in [BACKLOG.md](BACKLOG.md).
+
 The release pipeline, start to finish. Claude runs it when you say you're ready to release.
 
 1. **You:** "I'm ready to release (version X)."
@@ -78,66 +80,66 @@ problems); finished sections start closed, and a section with an open problem or
 <details open>
 <summary><b>2.2.1 The Disenchant mark: kept from vendors, free to disenchant</b> (#52) · open · 0 / 1</summary>
 
-- [ ] 2.2.1.1 `TESTING.md` 5.50: Disenchant in the menu and list, /soc disenchant, the sell guard and buyback, disenchanting allowed, the badge
+- [ ] 2.2.1.1 [release] `TESTING.md` 5.50: Disenchant in the menu and list, /soc disenchant, the sell guard and buyback, disenchanting allowed, the badge
 
 </details>
 
 <details open>
 <summary><b>2.2.2 Chat logging levels: off, basic, verbose</b> (#54) · open · 0 / 1</summary>
 
-- [ ] 2.2.2.1 `TESTING.md` 5.40: /soc log off, basic and verbose, the settings dropdown, /soc chat and /soc debug as aliases, the default by build
+- [ ] 2.2.2.1 [release] `TESTING.md` 5.40: /soc log off, basic and verbose, the settings dropdown, /soc chat and /soc debug as aliases, the default by build
 
 </details>
 
 <details open>
 <summary><b>2.2.3 Vendor and mailbox tints</b> (#55) · open · 0 / 1</summary>
 
-- [ ] 2.2.3.1 `TESTING.md` 5.51: red and blue tints at a vendor and at the mailbox, clicks still work, the tint follows mark changes, /soc highlight off and on
+- [ ] 2.2.3.1 [release] `TESTING.md` 5.51: red and blue tints at a vendor and at the mailbox, clicks still work, the tint follows mark changes, /soc highlight off and on
 
 </details>
 
 <details open>
 <summary><b>2.2.4 Per-copy marks: soulbound items, Default marking, clean-up</b> (#56) · open · 0 / 3</summary>
 
-- [ ] 2.2.4.1 `TESTING.md` 5.52: soulbound copies drop Mail, Junk and Disenchant, Alt+Click marks the copy, a later mark stays, a relog keeps them
-- [ ] 2.2.4.2 `TESTING.md` 5.53: Default marking (Account wide, Per character, Per copy), This copy only in the menu, copy rows in Marked items
-- [ ] 2.2.4.3 `TESTING.md` 5.54: a Locked copy sold by mistake is bought back and stays Locked; a sold Junk copy's mark is gone after a relog
+- [ ] 2.2.4.1 [beta] `TESTING.md` 5.52: soulbound copies drop Mail, Junk and Disenchant, Alt+Click marks the copy, a later mark stays, a relog keeps them
+- [ ] 2.2.4.2 [release] `TESTING.md` 5.53: Default marking (Account wide, Per character, Per copy), This copy only in the menu, copy rows in Marked items
+- [ ] 2.2.4.3 [release] `TESTING.md` 5.54: a Locked copy sold by mistake is bought back and stays Locked; a sold Junk copy's mark is gone after a relog
 
 </details>
 
 <details open>
 <summary><b>2.2.5 Trade: Will not be traded takes protected items</b> (#57) · open · 0 / 1</summary>
 
-- [ ] 2.2.5.1 `TESTING.md` 5.55: an Always on me item stays in Will not be traded; in the six slots above it's taken back out
+- [ ] 2.2.5.1 [release] `TESTING.md` 5.55: an Always on me item stays in Will not be traded; in the six slots above it's taken back out
 
 </details>
 
 <details open>
 <summary><b>2.2.6 The bare command: /soc opens the settings</b> (#58) · open · 0 / 1</summary>
 
-- [ ] 2.2.6.1 Standing row 2.1.10 (`sm-help`): `/soc` opens the settings, `/soc help` and `/soc ?` list the commands, an unknown word points to help
+- [ ] 2.2.6.1 [release] Standing row 2.1.10 (`sm-help`): `/soc` opens the settings, `/soc help` and `/soc ?` list the commands, an unknown word points to help
 
 </details>
 
 <details open>
 <summary><b>2.2.7 README: What makes Custodian different</b> (#59) · open · 0 / 1</summary>
 
-- [ ] 2.2.7.1 Read What makes Custodian different (README, and 3.9.1's CurseForge text): every bullet is true of the build you're testing
+- [ ] 2.2.7.1 [release] Read What makes Custodian different (README, and 3.9.1's CurseForge text): every bullet is true of the build you're testing
 
 </details>
 
 <details open>
 <summary><b>2.2.8 Helper functions onto KS (151 of 200 top-level locals)</b> (#60) · open · 0 / 2</summary>
 
-- [ ] 2.2.8.1 No change in game: after `/reload`, `/soc selftest` passes, Alt+Click marks, selling a Locked item is bought back, no Lua errors
-- [ ] 2.2.8.2 Upgrade from 1.1.0's saved data (for the release; with 2.1.8): a SavedVariables file with 1.1.0's chat on (`chat = true`) or debug on comes up at Basic or Verbose (`db.chatLog`), the old keys gone (#54); and `/soc` alone opens the settings instead of listing the commands, `/soc help` lists them (#58)
+- [ ] 2.2.8.1 [backlog] No change in game: after `/reload`, `/soc selftest` passes, Alt+Click marks, selling a Locked item is bought back, no Lua errors
+- [ ] 2.2.8.2 [beta] Upgrade from 1.1.0's saved data (for the release; with 2.1.8): a SavedVariables file with 1.1.0's chat on (`chat = true`) or debug on comes up at Basic or Verbose (`db.chatLog`), the old keys gone (#54); and `/soc` alone opens the settings instead of listing the commands, `/soc help` lists them (#58)
 
 </details>
 
 <details open>
 <summary><b>2.2.9 KS.COMMANDS for other addons</b> (#61) · open · 0 / 1</summary>
 
-- [ ] 2.2.9.1 `/soc scope` alone says what's missing (not Unknown command); with Standing Orders: Vendor's forwarding build, `/sov locked <shift-clicked item>` marks the item Locked
+- [ ] 2.2.9.1 [backlog] `/soc scope` alone says what's missing (not Unknown command); with Standing Orders: Vendor's forwarding build, `/sov locked <shift-clicked item>` marks the item Locked
 
 </details>
 
@@ -147,16 +149,16 @@ problems); finished sections start closed, and a section with an open problem or
 <details open>
 <summary><b>2.1 Smoke</b> (standing) · 0 / 9</summary>
 
-- [ ] 2.1.1 `<env> snapshot pre-<version>` `auto executed · game closed` `auto validated · snapshot saved`
-- [ ] 2.1.2 A new player's setup: `<env> profile clean --addon StandingOrders_Custodian --addon !BugGrabber` (no saved data, and BugSack starts with no errors; restore brings the old ones back), then `<env> profile only StandingOrders_Custodian !BugGrabber BugSack` (every other addon off) `auto executed · game closed` `auto validated · wow-env status`
-- [ ] 2.1.3 Start the game. At character select, open AddOns: only Standing Orders: Custodian (with its ledger icon, not "Out of date"), !BugGrabber and BugSack are ticked
-- [ ] 2.1.4 Log in: no Lua errors; the intro window shows after a few seconds, and "Got it" closes it
-- [ ] 2.1.5 `/soc selftest` passes, then `/reload` so the result is saved `auto validated · saved self-test`
-- [ ] 2.1.6 Exit the game fully and tell Claude the clean install is done (closing the game restores nothing, so restart as often as you like)
-- [ ] 2.1.7 `<env> restore` puts your saved marks and every addon's on/off state back `auto executed · after you say the clean install is done` `auto validated · restore verified`
-- [ ] 2.1.8 Upgrade: start the game and log in with your own data and addons: your marks are back, `/soc selftest` passes, no Custodian errors `auto validated · saved self-test and BugGrabber`
-- [ ] 2.1.9 Chat logging (`sm-chatlog`): a fresh install starts at Off; your saved Basic or Verbose stays after updates (here: `/soc log` still says what you had chosen), and the settings dropdown (advanced options > Chat) offers Off, Basic and Verbose; the zip under test (3.7) says Off and offers Off and Basic. `/soc log off` quiets Custodian's own lines (the red error still shows), `/soc log basic` brings them back
-- [ ] 2.1.10 The bare command and help (`sm-help`): `/soc` alone opens the settings (no command list in chat); `/soc help` and `/soc ?` list the commands; `/soc frobnicate` prints one line pointing to `/soc help`
+- [ ] 2.1.1 [beta] `<env> snapshot pre-<version>` `auto executed · game closed` `auto validated · snapshot saved`
+- [ ] 2.1.2 [beta] A new player's setup: `<env> profile clean --addon StandingOrders_Custodian --addon !BugGrabber` (no saved data, and BugSack starts with no errors; restore brings the old ones back), then `<env> profile only StandingOrders_Custodian !BugGrabber BugSack` (every other addon off) `auto executed · game closed` `auto validated · wow-env status`
+- [ ] 2.1.3 [beta] Start the game. At character select, open AddOns: only Standing Orders: Custodian (with its ledger icon, not "Out of date"), !BugGrabber and BugSack are ticked
+- [ ] 2.1.4 [beta] Log in: no Lua errors; the intro window shows after a few seconds, and "Got it" closes it
+- [ ] 2.1.5 [beta] `/soc selftest` passes, then `/reload` so the result is saved `auto validated · saved self-test`
+- [ ] 2.1.6 [beta] Exit the game fully and tell Claude the clean install is done (closing the game restores nothing, so restart as often as you like)
+- [ ] 2.1.7 [beta] `<env> restore` puts your saved marks and every addon's on/off state back `auto executed · after you say the clean install is done` `auto validated · restore verified`
+- [ ] 2.1.8 [beta] Upgrade: start the game and log in with your own data and addons: your marks are back, `/soc selftest` passes, no Custodian errors `auto validated · saved self-test and BugGrabber`
+- [ ] 2.1.9 [release] Chat logging (`sm-chatlog`): a fresh install starts at Off; your saved Basic or Verbose stays after updates (here: `/soc log` still says what you had chosen), and the settings dropdown (advanced options > Chat) offers Off, Basic and Verbose; the zip under test (3.7) says Off and offers Off and Basic. `/soc log off` quiets Custodian's own lines (the red error still shows), `/soc log basic` brings them back
+- [ ] 2.1.10 [release] The bare command and help (`sm-help`): `/soc` alone opens the settings (no command list in chat); `/soc help` and `/soc ?` list the commands; `/soc frobnicate` prints one line pointing to `/soc help`
 
 </details>
 
