@@ -79,7 +79,8 @@ for (const line of rel.slice(start, end).split("\n")) {
     open(num, (TITLES[num] || title.trim()) + (prs ? " (" + prs + ")" : ""), extra);
     continue;
   }
-  const g = line.match(/^- \[[ x]\] (2\.2\.\d+)\.\d+ `TESTING\.md` ([\d.,–\s-]+): (.*)$/);
+  // A row may start with its tier tag ([beta], [release], [backlog]); the TESTING.md rows it names carry their own.
+  const g = line.match(/^- \[[ x]\] (2\.2\.\d+)\.\d+ (?:\[(?:beta|release|backlog)\] )?`TESTING\.md` ([\d.,–\s-]+): (.*)$/);
   if (g && cur) {
     for (const id of ids(g[2])) {
       const t = testing[id];
