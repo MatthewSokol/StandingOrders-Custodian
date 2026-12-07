@@ -6,6 +6,8 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-07
+
 ### Changed
 
 - **Room to grow (internal):** 48 helper functions in Custodian.lua moved onto the addon's own table, taking the file from 199 to 151 of Lua's 200 top-level locals. Nothing works differently.
