@@ -26,7 +26,7 @@ Part of the release pipeline in `RELEASING.md`. Before you start: `node tools/gr
 - [ ] 2.4 [backlog] `/soc scope char`, then Alt+Click a new piece of gear (not a potion, food, reagent or vendor trade good: those are always per character, see 5.20): it's marked for this character only; `/soc scope account`, then Alt+Click another piece of gear: no "(this character)"
 - [x] 2.5 [backlog] A typed mark for this character only: pick an item in your bags with no mark (Alt+Right-click takes one off). In chat type `/soc lock ` (with the space), shift-click the item into the line, type ` char` after it and press Enter: chat answers "... is now Locked (this character).", the item's tooltip shows Locked (this character), and `/soc list` shows Locked under This character with All characters at Normal. Finish with `/soc normal `, the shift-clicked item, Enter
 - [ ] 2.6 [backlog] Mark an item Locked account wide, then `/soc normal <item> char`: Normal on this character, still Locked on others
-- [ ] 2.7 [backlog] `/soc list` shows both kinds, character marks labelled **Problem (2026-12-06):** it works, but the list is too long for chat (even with Prat), and some items show only as "item:nnnnn" (not loaded yet)
+- [ ] 2.7 [backlog] `/soc list print` shows both kinds, character marks labelled: a heading per mark with its count, items 8 to a line, at most 24 per mark ("...and N more: /soc list"), every item by name (it waits a moment for names the game hasn't loaded). Was a problem on 2026-12-06 (too long for chat, "item:nnnnn" names), fixed in 1.2.1
 
 </details>
 

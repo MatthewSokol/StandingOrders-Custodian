@@ -6,6 +6,10 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`/soc list print` fits in chat:** a heading per mark with its count, then its items 8 to a line, at most 24 per mark (the Marked items window, `/soc list`, has them all). Items the game hadn't loaded showed as "item:12345"; the list now waits a moment for their names.
+
 ## [1.2.0] - 2026-12-07
 
 ### Changed

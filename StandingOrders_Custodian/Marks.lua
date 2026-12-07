@@ -507,6 +507,63 @@ function KS.ResortMarkList()
   Refresh()
 end
 
+---------------------------------------------------------------------------------------------------
+-- /soc list print: the marks in chat, short enough to read. A heading per mark (and scope) with its count, then
+-- its items LIST_PER_LINE to a line, at most LIST_MAX of them (the Marked items window has them all). Item names
+-- the game hasn't loaded yet are asked for first and the list prints a moment later.
+
+local LIST_MAX, LIST_PER_LINE = 24, 8
+local GRAY = "|cff9d9d9d" -- pipes:ok (a color code)
+
+local function ByName(a, b) return (a:match("%[(.-)%]") or a) < (b:match("%[(.-)%]") or b) end
+
+local function ListLines(heading, links)
+  table.sort(links, ByName)
+  KS.Print("%s (%d):", heading, #links)
+  local shown = math.min(#links, LIST_MAX)
+  for i = 1, shown, LIST_PER_LINE do
+    DEFAULT_CHAT_FRAME:AddMessage("  " .. table.concat(links, ", ", i, math.min(i + LIST_PER_LINE - 1, shown)))
+  end
+  if #links > shown then
+    DEFAULT_CHAT_FRAME:AddMessage(("  %s...and %d more: /soc list|r"):format(GRAY, #links - shown)) -- pipes:ok (a color code)
+  end
+end
+
+function KS.ListItems(waited)
+  local items, copies = KS.MarkedItems(), KS.MarkedCopies()
+  if not waited and C_Item and C_Item.RequestLoadItemDataByID then
+    local asked = false
+    for _, m in ipairs(items) do
+      if not GetItemInfo(m.id) then C_Item.RequestLoadItemDataByID(m.id); asked = true end
+    end
+    if asked then return C_Timer.After(1, function() KS.ListItems(true) end) end
+  end
+  local any = false
+  for _, level in ipairs(KS.ORDER) do
+    for _, scope in ipairs({ "account", "char" }) do
+      local links = {}
+      for _, m in ipairs(items) do
+        if m.level == level and m.scope == scope then links[#links + 1] = ItemLink(m.id) end
+      end
+      if #links > 0 then
+        any = true
+        ListLines(KS.LevelText(level) .. (scope == "char" and " " .. GRAY .. "(this character)|r" or ""), links) -- pipes:ok (a color code)
+      end
+    end
+    local links = {}
+    for _, c in ipairs(copies) do
+      if c.level == level then
+        links[#links + 1] = (c.link or ItemLink(c.id)) .. (c.where == "bank" and " " .. GRAY .. "(bank)|r" or "") -- pipes:ok (a color code)
+      end
+    end
+    if #links > 0 then
+      any = true
+      ListLines(KS.LevelText(level) .. " " .. GRAY .. "(one copy each)|r", links) -- pipes:ok (a color code)
+    end
+  end
+  if not any then KS.Print("No items are marked. Alt+Click an item in your bags to mark it.") end
+end
+
 -- Opens the Marked items window, with the search box set to text when given.
 function KS.ShowMarkList(text)
   if not win then BuildWindow() end
