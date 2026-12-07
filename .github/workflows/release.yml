@@ -5,8 +5,8 @@
 # checked, and the CurseForge token and game version checked; nothing is uploaded.
 name: Release
 # A pull request that changes the release files is a dry run too (a manual run needs the workflow on main first).
-# The paths filter must stay off the tag push: GitHub compares a new tag with main, so a tag on main's tip changes
-# no files and the release would never run (v1.2.0 did that).
+# Branch pushes don't run it: they used to queue in the release concurrency group in front of a tag's run (v1.2.0's
+# waited behind a dozen of them), and a newer pending run replaces an older pending one.
 on:
   push:
     tags: ["v[0-9]*"]
