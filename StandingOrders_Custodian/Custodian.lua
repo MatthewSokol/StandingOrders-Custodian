@@ -2689,24 +2689,7 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Slash commands
 
-function KS.ListItems()
-  local any = false
-  for _, level in ipairs(ORDER) do
-    for _, scope in ipairs({ "account", "char" }) do
-      for id, l in pairs(scope == "char" and cdb.items or db.items) do
-        if Effective(l) == level then -- a saved Confirm lists under Locked while Confirm is off
-          any = true
-          Print("%s: %s%s", LevelText(level), ItemLink(id), ScopeText(scope))
-        end
-      end
-    end
-  end
-  for _, c in ipairs(KS.MarkedCopies()) do
-    any = true
-    Print("%s: %s |cff9d9d9d(one copy%s)|r", LevelText(c.level), c.link or ItemLink(c.id), c.where == "bank" and ", in the bank" or "")
-  end
-  if not any then Print("No items are marked. Alt+Click an item in your bags to mark it.") end
-end
+-- /soc list print: KS.ListItems in Marks.lua
 
 local ANCHOR_WORDS = { bottomleft = "BOTTOMLEFT", topleft = "TOPLEFT", topright = "TOPRIGHT", bottomright = "BOTTOMRIGHT", center = "CENTER" }
 

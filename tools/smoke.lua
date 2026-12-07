@@ -956,7 +956,21 @@ CHECK("tooltip: a copy's own mark", KS.TooltipCopyLevel({ id = 7201, guid = "Ite
 CHECK("...a soulbound copy of a Mail item: none", KS.TooltipCopyLevel({ id = 7201, lines = { { leftText = "Soulbound" } } }) == L.NORMAL and KS.TooltipCopyLevel({ id = 7201, lines = {} }) == nil)
 CHAT = {}
 CALL("/soc list print", SlashCmdList.SOC, "list print")
-CHECK("/soc list print lists copy marks", CHAT_HAS("(one copy)"))
+RUN_TIMERS()
+CHECK("/soc list print lists copy marks", CHAT_HAS("(one copy each)"))
+-- A long list: 30 loaded Junk items and one the game hasn't loaded. It waits for the name, then shows 24.
+for i = 1, 30 do STUB_ITEMDB[90000 + i] = { name = "Test junk " .. i, quality = 0 }; KS.SetMarkIn(90000 + i, "account", L.JUNK) end
+KS.SetMarkIn(90031, "account", L.JUNK)
+CHAT = {}
+CALL("/soc list print, long", SlashCmdList.SOC, "list print")
+CHECK("...waits while an item name loads", #CHAT == 0, #CHAT)
+RUN_TIMERS()
+local junkCount = 0
+for _, m in ipairs(KS.MarkedItems()) do if m.level == L.JUNK and m.scope == "account" then junkCount = junkCount + 1 end end
+CHECK("...then a heading with the count", CHAT_HAS("(" .. junkCount .. "):"), junkCount)
+CHECK("...at most 24 items, the rest counted", CHAT_HAS("...and " .. (junkCount - 24) .. " more"))
+CHECK("...8 to a line", select(2, tostring(CHAT[2]):gsub("|Hitem:", "")) == 8, CHAT[2])
+for i = 1, 31 do KS.SetMarkIn(90000 + i, "account", nil); STUB_ITEMDB[90000 + i] = nil end
 CHECK("simple mode lists Per copy as changed", table.concat(KS.AdvancedOn(), ","):find("new marks per copy", 1, true) ~= nil)
 local scopeMenu = MENU_RADIOS(panel.scopeChoice)
 CHECK("settings: Default marking offers Account wide, Per character, Per copy", #scopeMenu == 3 and scopeMenu[1].text == "Account wide" and scopeMenu[3].selected(), #scopeMenu)
