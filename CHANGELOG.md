@@ -79,9 +79,9 @@ gets its own version, and a release publishes one of them.
 
 ### Added
 
-- **Mark icon size, position and opacity:** in `/soq settings` (with a sample button) or `/soq icon`, choose how big the mark is (10% to 100% of the item button's width), which corner it sits in (or the center) and how opaque it is, so it doesn't hide stack counts or other addons' text. The default is now 40% of the button's width, bottom left, 75% opaque (it used to be a small solid icon in the top left).
+- **Mark icon size, position and opacity:** in `/soc settings` (with a sample button) or `/soc icon`, choose how big the mark is (10% to 100% of the item button's width), which corner it sits in (or the center) and how opaque it is, so it doesn't hide stack counts or other addons' text. The default is now 40% of the button's width, bottom left, 75% opaque (it used to be a small solid icon in the top left).
 - **More bag addons:** Alt+Click, level icons and the disenchant blocker now work in Bagnon, Combuctor, Baganator, AdiBags, BetterBags and ElvUI's bags, as well as the default bags and ArkInventory.
-- **Equipment sets:** items in your equipment sets are protected automatically, Locked by default. Choose Always on me or off for all sets (`/soq sets <level>`) or per set (`/soq set <name> <level>`), in `/soq settings` or with commands.
+- **Equipment sets:** items in your equipment sets are protected automatically, Locked by default. Choose Always on me or off for all sets (`/soc sets <level>`) or per set (`/soc set <name> <level>`), in `/soc settings` or with commands.
 
 ## [0.1.0] - 2026-11-13
 
@@ -89,31 +89,38 @@ gets its own version, and a release publishes one of them.
 
 First release. Item protection used to be part of SellAll; it's now its own addon so it works with any vendor addon.
 
-- **Item levels**, for all your characters or just one (Alt+Shift+Left-click an item to switch, `/soq scope` for the default):
-  - **Junk** marks items you're happy to lose (SellAll sells them when a vendor opens).
+- **Item levels**, for all your characters or just one (Alt+Shift+Left-click an item to switch, `/soc scope` for the default):
+  - **Junk** marks items you're happy to lose (Standing Orders: Vendor, formerly SellAll, sells them when a vendor opens).
   - **Mail** marks items to send to your bank character.
-- **Auto-marks**, each one switchable in `/soq settings`: grays and white gear with no profession or quest use become Junk; crafting materials and unbound BoE items become Mail. Items traded to you, bought (AH or vendor) or mailed to you by a player are left alone.
-- **Crafting materials follow your professions:** they're marked Mail only on characters whose known recipes don't use them (read from each profession window), and never for enchanting materials.
-- **Per-character items:** consumables, reagents and vendor trade goods (thread, vials, flux, dyes...) are never auto-marked, and marking one marks it for that character only.
   - **Normal** is the default.
   - **Confirm** currently acts as Locked.
   - **Locked** is protected from everything below.
   - **Always on me** is Locked and also stays out of the bank.
 
   Alt+Left-click an item in your bags to make it more protected, Alt+Right-click to make it less protected. Bag icons and a tooltip line show each item's level.
+- **Auto-marks**, each one switchable in `/soc settings`: grays and white gear with no profession or quest use become Junk; crafting materials and unbound BoE items become Mail. Items traded to you, bought (AH or vendor) or mailed to you by a player are left alone.
+- **Crafting materials follow your professions:** they're marked Mail only on characters whose known recipes don't use them (read from each profession window), and never for enchanting materials.
+- **Per-character items:** consumables, reagents and vendor trade goods (thread, vials, flux, dyes...) are never auto-marked, and marking one marks it for that character only.
 - **Guards** for every action that would lose a Locked item:
   - Vendor: a Locked item sold any way is bought straight back.
   - Disenchant, Prospecting, Milling: protected bag slots turn red and the click is blocked.
   - Destroy: the delete popup closes.
   - Trade and mail: the item is removed from the window.
   - Bank (Always on me only): the item is moved straight back to your bags.
-- **One-time intro** listing what protection covers and what it doesn't yet (`/soq intro` reopens it).
-- Levels set in earlier SellAll test builds are brought over automatically.
-- `/soq selftest` checks the install and saves the results. With the optional Mechanic dev tool, Quartermaster shows its checks and log there.
+- **One-time intro** listing what protection covers and what it doesn't yet (`/soc intro` reopens it).
 - **ArkInventory bags:** Alt+Click, level icons and the disenchant blocker work in ArkInventory's bag and bank windows too, through its public API. Offline views (another character's bags, the bank away from a banker) are left alone.
+
+### Changed
+
+- Levels set in earlier SellAll test builds are brought over automatically.
+
+### For developers
+
+- `/soq selftest` checks the install and saves the results. With the optional Mechanic dev tool, Quartermaster shows its checks and log there.
 - `StandingOrdersQuartermaster.IsLocked`, `StandingOrdersQuartermaster.GetLevel` and `StandingOrdersQuartermaster.Guard` for other addons.
 
-**Known limits:**
+### Known limits
+
 - Auction house posting isn't guarded yet.
 - Alt+Click, bag icons and the disenchant guard work in the default bags and ArkInventory; other bag addons are planned (see README).
 
