@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Standing Orders: Custodian
 ## Notes: Mark items Junk, Mail, Locked or Always on me. Locked items can't be sold, disenchanted, destroyed, traded or mailed by accident; Always on me items also stay out of the bank.
-## Author: MatthewSokol
+## Author: ViperXpyro
 ## Version: @project-version@
 ## SavedVariables: StandingOrdersCustodianDB
 ## SavedVariablesPerCharacter: StandingOrdersCustodianCharDB
