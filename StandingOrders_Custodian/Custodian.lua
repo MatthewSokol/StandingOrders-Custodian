@@ -153,6 +153,13 @@ function KS.GetOwnLevel(id)
   return Effective((cdb and cdb.items[id]) or (db and db.items[id]) or NORMAL)
 end
 
+-- The demo tour (Demo.lua) swaps in an in-memory copy of the saved data, and the real tables back when it ends:
+-- marks and settings changed during the tour are never saved.
+function KS.SwapData(newDB, newCDB)
+  db, cdb = newDB, newCDB
+  StandingOrdersCustodianDB, StandingOrdersCustodianCharDB = newDB, newCDB
+end
+
 -- Every item with a mark of its own: { id, level, scope = "char" or "account" }. This character's mark wins (a
 -- stored Normal there overrides an account-wide mark). Equipment-set protection isn't a mark and isn't listed.
 function KS.MarkedItems()
@@ -361,6 +368,7 @@ end
 -- level (optional): the level of the copy being acted on (Copies.lua: its own mark, or its item's mark as it applies
 -- to that copy). Other addons leave it out: then it's the item's mark.
 function KS.Guard(id, link, action, level)
+  if KS.demo then return KS.DemoGuard(id, link, action, level) end -- the tour refuses every item-losing action (Demo.lua)
   level = (type(level) == "number") and level or KS.GetLevel(id)
   local keepFromVendor = level == KS.LEVELS.DISENCHANT and action == "sell" -- Disenchant: only selling stops
   if not keepFromVendor and level < (GUARD_FROM[action] or CONFIRM) then return false end
@@ -507,7 +515,7 @@ KS.SetsCommand = SetsCommand
 local rescuing = false
 
 function KS.RescueBuyback()
-  if rescuing or not merchantOpen then return end
+  if rescuing or not merchantOpen or KS.demo then return end
   if KS.ScanCopies then KS.ScanCopies() end -- so a marked copy sold just now is known (CopyTrack.lua)
   for i = GetNumBuybackItems(), 1, -1 do
     local link = GetBuybackItemLink(i)
@@ -604,7 +612,7 @@ local bankRescuing = false
 local warnedFull = {}
 
 local function RescueBank()
-  if bankRescuing or not bankOpen then return end
+  if bankRescuing or not bankOpen or KS.demo then return end
   if GetCursorInfo() then return end -- wait until you've let go of whatever you're holding
   local bags, slots, busy = BankBags(), 0, false
   for _, bag in ipairs(bags) do
@@ -1180,7 +1188,8 @@ function KS.UpdateBlockers()
     if on and btn:IsVisible() then
       local bag, slot = ButtonSlot(btn)
       local info = bag and slot and C.GetContainerItemInfo(bag, slot)
-      want = (info and info.itemID and KS.GetSlotLevel(bag, slot) >= CONFIRM and not KS.HasPass(info.itemID)) and true or false
+      want = (info and info.itemID and (KS.demo -- the tour covers every slot: nothing is disenchanted during it
+        or (KS.GetSlotLevel(bag, slot) >= CONFIRM and not KS.HasPass(info.itemID)))) and true or false
     end
     if want then
       KS.GetBlocker(btn):Show()
@@ -1722,7 +1731,7 @@ end
 
 local autoQueued = false
 function KS.QueueAutoMark(delay)
-  if autoQueued or not db then return end
+  if autoQueued or not db or KS.demo then return end -- auto-marks pause during the tour
   autoQueued = true
   C_Timer.After(delay or 0.5, function()
     autoQueued = false
@@ -2194,7 +2203,7 @@ function KS.HookTooltip()
     local from = (setName and setLevel == level) and (" |cff9d9d9d(equipment set \"" .. setName .. "\")|r") or ScopeText(KS.GetItemScope(data.id))
     local copyLevel = KS.TooltipCopyLevel and KS.TooltipCopyLevel(data) -- this copy's (Copies.lua)
     if copyLevel then level, from = copyLevel, " |cff9d9d9d(this copy)|r" end
-    if level ~= NORMAL then tip:AddLine("Standing Orders: " .. LevelText(level) .. from) end
+    if level ~= NORMAL then tip:AddLine("Standing Orders: " .. LevelText(level) .. from .. (KS.demo and " |cffff8000(DEMO)|r" or "")) end -- pipes:ok
   end)
 end
 
@@ -2527,6 +2536,23 @@ local TESTS = {
     d[#d + 1] = Detail("dev build check (token, git describe, bare hash, candidate tag, release)", devOk and "right" or "WRONG", devOk and "pass" or "fail")
     return Result(d)
   end },
+  { id = "demo", name = "Demo tour guard", run = function()
+    -- While the tour runs, the guard refuses every item-losing action, and the saved data is the real one again
+    -- once it ends. Read-only: it only asks the demo guard (quietly) and compares tables.
+    local d = {}
+    local refused = KS.DemoGuard ~= nil
+    for _, action in ipairs({ "sell", "destroy", "disenchant", "trade", "mail", "bank", "auction" }) do
+      refused = refused and KS.DemoGuard(6948, nil, action, NORMAL, true) == true
+    end
+    d[#d + 1] = Detail("the tour refuses selling, destroying, disenchanting, trading, mailing, banking, auctions",
+      refused and "yes" or "NO", refused and "pass" or "fail")
+    local routed = KS.Guard and KS.DEMO_ENDS and KS.DEMO_ENDS.MERCHANT_SHOW and KS.DEMO_ENDS.MAIL_SHOW and true or false
+    d[#d + 1] = Detail("a vendor or the mailbox ends the tour", routed and "yes" or "NO", routed and "pass" or "fail")
+    local real = KS.demo == nil and StandingOrdersCustodianDB == db or (KS.demo and KS.demo.realDB ~= db)
+    d[#d + 1] = Detail("saved data", KS.demo and "tour running: a copy, the real one kept aside" or "the real one",
+      real and "pass" or "fail")
+    return Result(d)
+  end },
   { id = "saved", name = "Saved marks", run = function()
     local d, bad = {}, 0
     for _, t in ipairs({ db.items, cdb.items }) do
@@ -2712,6 +2738,7 @@ end
 
 function KS.Help()
   Print("Commands (/custodian works the same as /soc):")
+  print("  /soc demo - a two-minute tour of every feature with made-up marks (next||back||off||list||<step>); nothing in it is kept")
   print("  /soc junk||disenchant||mail||normal||lock||onme <item link or ID> [char||account] - set an item's level (disenchant: kept from vendors, free to disenchant)")
   print("  /soc list [search] - the Marked items window: search, then change any mark (/soc list print: in chat)")
   print("  /soc sets - equipment sets and how they protect their items; /soc set <name> default||lock||onme||off")
@@ -2770,7 +2797,7 @@ if CONFIRM_ENABLED then LEVEL_CMDS.confirm = CONFIRM end
 KS.COMMANDS = {}
 for _, word in ipairs({ "help", "?", "settings", "config", "options", "list", "marks", "mark", "sets", "set", "scope",
   "icon", "icons", "click", "clicks", "altclick", "automail", "chat", "log", "debug", "highlight", "intro", "protect",
-  "status", "selftest", "test", "simple", "why", "confirm" }) do KS.COMMANDS[word] = true end
+  "status", "selftest", "test", "simple", "why", "confirm", "demo" }) do KS.COMMANDS[word] = true end
 for word in pairs(LEVEL_CMDS) do KS.COMMANDS[word] = true end
 
 -- /custodian always works: another addon (Pocket Social - Forever) also uses /soc, and which one wins is up to load order.
@@ -2839,6 +2866,8 @@ SlashCmdList.SOC = function(msg)
     local n = tonumber(rest) or 25
     Print("Last %d log lines (of %d):", math.min(n, #log), #log)
     for i = math.max(1, #log - n + 1), #log do print("  " .. log[i]) end
+  elseif cmd == "demo" then
+    KS.DemoCommand(rest)
   elseif cmd == "selftest" or cmd == "test" then
     KS.SelfTest()
   elseif cmd == "debug" then
@@ -2883,6 +2912,7 @@ f:RegisterEvent("CURRENT_SPELL_CAST_CHANGED")
 f:RegisterUnitEvent("UNIT_SPELLCAST_SENT", "player")
 
 f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
+  if KS.demo and KS.DEMO_ENDS[event] then KS.EndDemo("You opened " .. KS.DEMO_ENDS[event] .. ", so the tour ended: your own marks are back and work as usual.") end
   if event == "ADDON_LOADED" and arg1 == ADDON then
     local fresh = StandingOrdersCustodianDB == nil -- a new install, not one from 1.0.0 or a test build
     StandingOrdersCustodianDB = StandingOrdersCustodianDB or {}

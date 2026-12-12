@@ -1132,12 +1132,70 @@ for k in pairs(UNDEFINED) do undefined[#undefined + 1] = k end
 table.sort(undefined)
 print("info: globals Custodian looked for that the stub doesn't have: " .. table.concat(undefined, ", "))
 
+-- The demo tour (Demo.lua): made-up marks in memory only, every item-losing action refused, and a vendor or logging
+-- out puts the real data back.
+do
+  STUB_ITEMDB[7200] = { name = "Demo Gray Rag", quality = 0, sellPrice = 1, classID = 15, subclassID = 0 }
+  STUB_ITEMDB[7201] = { name = "Demo Green Sword", quality = 2, sellPrice = 90, classID = 2, subclassID = 7, bindType = 2, equipLoc = "INVTYPE_WEAPON" }
+  STUB_ITEMDB[7202] = { name = "Demo Cloth", quality = 1, sellPrice = 3, classID = 7, subclassID = 5, isCrafting = true }
+  STUB_ITEMDB[7203] = { name = "Demo White Helm", quality = 1, sellPrice = 9, classID = 4, subclassID = 1, equipLoc = "INVTYPE_HEAD" }
+  STUB_ITEMDB[7204] = { name = "Demo Trinket", quality = 1, sellPrice = 9, classID = 15, subclassID = 0 }
+  STUB_ITEMDB[7205] = { name = "Demo Spare", quality = 1, sellPrice = 9, classID = 15, subclassID = 0 } -- not in the bags: no demo mark
+  local savedBags = STUB_BAGS
+  STUB_BAGS = { [0] = { 7200, 7201, 7202, 7203, 7204 } } -- only these, so each gets the mark its kind picks
+  local real, realChar = StandingOrdersCustodianDB, StandingOrdersCustodianCharDB
+  CHAT = {}
+  CALL("/soc demo off before it runs", SlashCmdList.SOC, "demo off")
+  CHECK("/soc demo off says the tour isn't running", CHAT_HAS("isn't running"), CHAT[1])
+  CHAT = {}
+  CALL("/soc demo", SlashCmdList.SOC, "demo")
+  CHECK("the tour starts on a copy of the saved data", KS.demo and StandingOrdersCustodianDB ~= real and StandingOrdersCustodianCharDB ~= realChar)
+  CHECK("demo marks: gray Junk, green gear Disenchant, cloth Mail, white gear Locked",
+    KS.GetLevel(7200) == L.JUNK and KS.GetLevel(7201) == L.DISENCHANT and KS.GetLevel(7202) == L.MAIL and KS.GetLevel(7203) == L.LOCK,
+    ("%s %s %s %s"):format(KS.GetLevel(7200), KS.GetLevel(7201), KS.GetLevel(7202), KS.GetLevel(7203)))
+  CHECK("the real data has none of them", real.items[7200] == nil and real.items[7203] == nil and realChar.items[7202] == nil)
+  CHECK("the tour panel shows step 1", SOCustodianTour and KS.demo.step == 1 and CHAT_HAS("1/9 Marks in your bags"), CHAT[2])
+  CHAT = {}
+  CHECK("the guard refuses destroying a demo-Locked item", KS.Guard(7203, nil, "destroy") == true and CHAT_HAS("DEMO:"), CHAT[1])
+  CHAT = {}
+  CHECK("...and selling a Normal one", KS.Guard(7205, nil, "sell") == true and CHAT_HAS("Not during the tour"), CHAT[1])
+  KS.SetLevel(7204, L.LOCK, nil, { quiet = true, scope = "account" })
+  CHECK("a mark changed during the tour lands in the copy", KS.GetLevel(7204) == L.LOCK and real.items[7204] == nil)
+  local before = #STUB_TIMERS
+  KS.QueueAutoMark()
+  CHECK("auto-marks pause during the tour", #STUB_TIMERS == before)
+  CHAT = {}
+  for _ = 2, #KS.DEMO_STEPS do CALL("/soc demo next", SlashCmdList.SOC, "demo next") end
+  CHECK("every step opens its window", not CHAT_HAS("couldn't open") and CHAT_HAS("9/9 You're set"), CHAT[#CHAT])
+  CALL("/soc demo back", SlashCmdList.SOC, "demo back")
+  CHECK("Back goes one step back", KS.demo and KS.demo.step == #KS.DEMO_STEPS - 1)
+  CALL("/soc demo tints", SlashCmdList.SOC, "demo tints")
+  CHECK("/soc demo tints: the vendor tints without a vendor", KS.HighlightPlace() == "vendor" and KS.HighlightColor(L.LOCK) ~= nil)
+  CHAT = {}
+  FIRE("MERCHANT_SHOW")
+  CHECK("opening a vendor ends the tour and puts the real data back", KS.demo == nil and StandingOrdersCustodianDB == real
+    and StandingOrdersCustodianCharDB == realChar and CHAT_HAS("tour ended"), CHAT[1])
+  CHECK("...and the real marks count again", KS.GetLevel(7203) == L.NORMAL and KS.GetLevel(7204) == L.NORMAL)
+  FIRE("MERCHANT_CLOSED")
+  CALL("/soc demo icons", SlashCmdList.SOC, "demo icons")
+  FIRE("PLAYER_LOGOUT")
+  CHECK("logging out (or /reload) during the tour saves the real data", KS.demo == nil and StandingOrdersCustodianDB == real)
+  CHAT = {}
+  CALL("/soc demo nonsense", SlashCmdList.SOC, "demo nonsense")
+  CHECK("an unknown step says so", CHAT_HAS("Unknown tour step"), CHAT[1])
+  CALL("/soc demo shots (dev build)", SlashCmdList.SOC, "demo shots")
+  STUB_BAGS = savedBags
+  RUN_TIMERS()
+end
+
 -- Last, since some words toggle things (debug, highlight): KS.COMMANDS lists every /soc word, and the handler
 -- knows each one.
 do
   -- Typed alone: a word that needs an argument (scope, a level, ...) says what's missing; any other word must do its
   -- own thing, so a listed word the handler doesn't know shows up as "needs more" where it shouldn't.
   local NEEDS = { scope = true, altclick = true, automail = true }
+  local demo = KS.COMMANDS.demo -- /soc demo alone starts the tour: tested above
+  KS.COMMANDS.demo = nil
   for word in pairs({ junk = 1, disenchant = 1, de = 1, mail = 1, normal = 1, lock = 1, locked = 1, onme = 1, always = 1 }) do NEEDS[word] = true end
   local open, wrong, n = KS.OpenSettings, {}, 0
   KS.OpenSettings = function() end
@@ -1151,6 +1209,7 @@ do
     end
   end
   KS.OpenSettings = open
+  KS.COMMANDS.demo = demo
   CHECK("KS.COMMANDS lists the words, levels and sets included", n >= 30 and KS.COMMANDS.locked and KS.COMMANDS.always and KS.COMMANDS.onme and KS.COMMANDS.de and KS.COMMANDS.highlight and KS.COMMANDS.selftest, n)
   CHECK("the slash handler knows every word in KS.COMMANDS", #wrong == 0, table.concat(wrong, " "))
   CHAT = {}

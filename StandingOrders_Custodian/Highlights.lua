@@ -30,6 +30,7 @@ local function Watch(frame)
   frame:HookScript("OnHide", function() KS.RefreshHighlights() end)
 end
 function KS.HighlightPlace()
+  if KS.demo and KS.demo.tint then return KS.demo.tint end -- the tour shows the vendor tints without a vendor (Demo.lua)
   if not where then return nil end
   local frame = _G[FRAMES[where]]
   if type(frame) == "table" and frame.IsVisible then
