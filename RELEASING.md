@@ -43,7 +43,7 @@ dry run only finds the id and checks the token.
 
 ## Release checklist (step 3)
 
-**Waiting since the last release (1.1.0): 9 changes, 12 rows.**
+**Waiting since the last release (1.1.0): 10 changes, 14 rows.**
 
 To tick rows off, use the **Custodian Release Checklist** page (https://claude.ai/artifact/Nu3af5cDhQkgSfLGdWM3bt, private to you): ticks, Problem and Override buttons, saved into the page. `node tools/checklist-page.js <out.html> --state <state.json>` builds it from this checklist and `TESTING.md` (each 2.2 group's `TESTING.md` rows written out), keeping the page's ticks; Claude republishes it whenever the checklist changes.
 
@@ -140,6 +140,14 @@ problems); finished sections start closed, and a section with an open problem or
 <summary><b>2.2.9 KS.COMMANDS for other addons</b> (#61) · open · 0 / 1</summary>
 
 - [ ] 2.2.9.1 [backlog] `/soc scope` alone says what's missing (not Unknown command); with Standing Orders: Vendor's forwarding build, `/sov locked <shift-clicked item>` marks the item Locked
+
+</details>
+
+<details open>
+<summary><b>2.2.73 Demo tour: /soc demo</b> (#73) · open · 0 / 2</summary>
+
+- [ ] 2.2.73.1 [beta] `TESTING.md` 10.1: run the whole tour; nothing can be bought, sold, destroyed, disenchanted or mailed during it; your own marks come back
+- [ ] 2.2.73.2 [release] `TESTING.md` 10.2: a vendor ends the tour and your own marks work there
 
 </details>
 
