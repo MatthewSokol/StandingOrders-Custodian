@@ -12,6 +12,22 @@ Pipeline: .devroutine/pipeline.json, run with the dev-routine skill (`pipeline.j
 4. **Don't merge** until the user has tested in game and says it's good. Then merge, switch to `main`, pull, and confirm the installed copy matches.
 5. **End every reply that changed the addon with "How to test"**: `/reload`, then concrete in-game steps and what should happen. Mention `/soc status`, `/soc selftest` and `/soc debug` where they help. After the user reloads, `node tools/green.js --game` reads the self-test results and any Custodian Lua errors from SavedVariables.
 
+## Demo
+
+`/soc demo` (Demo.lua) swaps in an in-memory copy of the saved data (`KS.SwapData`), puts demo marks only on unmarked items, and `KS.Guard` hands every action to `KS.DemoGuard` (always refuses). Vendor, mailbox, bank, trade, guild bank and auction house end it; so do logout and `/reload` (PLAYER_LOGOUT), before SavedVariables are written. `/soc demo shots` (DemoShots.lua, dev builds only) hides the DEMO marker. A new feature gets its step here in the same unit of work.
+
+| Step (`/soc demo <step>`) | Shows | Screenshot |
+|---|---|---|
+| marks | Demo marks on bag items, one of each kind; tooltips say the mark | bags with every icon |
+| click | Alt+Click sequence (try it: changes go to the copy) | - |
+| menu | The mark menu for the demo Locked item | mark menu |
+| list | The Marked items window | Marked items |
+| guards | Try destroying the demo Locked item: refused | - |
+| tints | Vendor tints without a vendor (red can't be sold, blue Junk) | tinted bags |
+| automarks | `/soc settings` | settings |
+| icons | `/soc icon compare` | icon styles |
+| done | How to start for real, how to replay | - |
+
 ## Notes
 
 - Every action that would lose an item must go through `StandingOrdersCustodian.Guard(itemID, link, action)`. Add new guards (auction house, a future confirm window) there instead of writing separate checks.

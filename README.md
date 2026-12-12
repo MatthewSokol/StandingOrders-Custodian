@@ -24,6 +24,12 @@ Custodian's marks and guards work today on their own; Junk and Mail marks are wh
 
 Other addons use its API through the `StandingOrdersCustodian` global (see below); its folder is `StandingOrders_Custodian`.
 
+## How to use it
+
+**New here? Type `/soc demo` for a two-minute tour of every feature.** It puts made-up marks on items in your bags and shows each feature in Custodian's real windows, one step at a time (Back, Next, End tour). Nothing you do during the tour is kept, nothing can be sold, destroyed or mailed while it runs, and opening a vendor or the mailbox ends it.
+
+To start for real, **Alt+Click** an item in your bags to mark it, or open `/soc settings`.
+
 ## Item levels
 
 A mark applies to all your characters, to one character only, or to one copy of an item (that exact item, wherever it goes):
@@ -131,7 +137,7 @@ The simple page names the advanced options you have on, and **Back to simple** (
 
 Every command also works as `/custodian` instead of `/soc` (handy if another addon has taken `/soc`).
 
-`/soc selftest` (checks this install and saves the results; handy for bug reports), `/soc settings` (the simple options, and Show advanced options for the rest), `/soc simple` (advanced options back to their simple defaults; asks first), `/soc why <item>` (would a soulbound copy this character can't use become Junk? Any item link, no copy needed), `/soc click` (the Alt+Click sequence; see Item levels), `/soc icon` (mark icon size, position, opacity and style; `/soc icon compare` shows the styles side by side), `/soc` alone (opens the settings), `/soc help` or `/soc ?` (lists the commands; an unknown word points you there), `/soc intro` (a short version by default, with Show details for what's protected, what isn't yet and which bags it works with; also shown once on first login), `/soc status` (which guards are active), `/soc log` (recent guard decisions and Custodian's own messages), `/soc log off|basic|verbose` (chat logging: Basic also shows Custodian's own messages in chat, what it auto-marked, bought back or moved back and actions it blocked; Verbose adds debugging detail; off until you choose, and your choice stays; `/soc chat on|off` and `/soc debug` still work), `/soc debug`.
+`/soc demo` (the tour: `next`, `back`, `off`, `list`, or a step's name such as `/soc demo list`; nothing in it is kept), `/soc selftest` (checks this install and saves the results; handy for bug reports), `/soc settings` (the simple options, and Show advanced options for the rest), `/soc simple` (advanced options back to their simple defaults; asks first), `/soc why <item>` (would a soulbound copy this character can't use become Junk? Any item link, no copy needed), `/soc click` (the Alt+Click sequence; see Item levels), `/soc icon` (mark icon size, position, opacity and style; `/soc icon compare` shows the styles side by side), `/soc` alone (opens the settings), `/soc help` or `/soc ?` (lists the commands; an unknown word points you there), `/soc intro` (a short version by default, with Show details for what's protected, what isn't yet and which bags it works with; also shown once on first login), `/soc status` (which guards are active), `/soc log` (recent guard decisions and Custodian's own messages), `/soc log off|basic|verbose` (chat logging: Basic also shows Custodian's own messages in chat, what it auto-marked, bought back or moved back and actions it blocked; Verbose adds debugging detail; off until you choose, and your choice stays; `/soc chat on|off` and `/soc debug` still work), `/soc debug`.
 
 <!-- feature-status:start -->
 ## Feature status

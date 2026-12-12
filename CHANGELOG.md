@@ -6,6 +6,10 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+### Added
+
+- **Demo tour:** `/soc demo` walks you through every feature in two minutes, with made-up marks on items in your bags and Custodian's real windows, one step at a time (Back, Next, End tour on a small panel). Nothing you do in it is kept, nothing can be sold, destroyed, disenchanted or mailed while it runs, every Custodian window says DEMO, and opening a vendor or the mailbox ends it.
+
 ### Fixed
 
 - **`/soc list print` fits in chat:** a heading per mark with its count, then its items 8 to a line, at most 24 per mark (the Marked items window, `/soc list`, has them all). Items the game hadn't loaded showed as "item:12345"; the list now waits a moment for their names.
