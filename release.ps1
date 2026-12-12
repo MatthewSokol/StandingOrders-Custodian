@@ -49,7 +49,9 @@ $notesPath = Join-Path $dist "$name-$Version-changelog.md"
 $zipPath = Join-Path $dist "$name-$Version.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 
-$files = @(Get-ChildItem $src -Recurse -File | ForEach-Object {
+# Dev-only files (the demo tour's screenshot mode) stay out, like the BigWigs packager's #@do-not-package@ blocks.
+$devOnly = @("DemoShots.lua")
+$files = @(Get-ChildItem $src -Recurse -File | Where-Object { $devOnly -notcontains $_.Name } | ForEach-Object {
     @{ Path = $_.FullName; Entry = "$name/" + $_.FullName.Substring($src.Length + 1).Replace('\', '/') }
 })
 
@@ -63,7 +65,7 @@ try {
         $in = [System.IO.File]::OpenRead($f.Path)
         try {
             if ($f.Path -like '*.toc') {
-                $bytes = [Text.Encoding]::UTF8.GetBytes([IO.File]::ReadAllText($f.Path).Replace('@project-version@', $tocVersion))
+                $bytes = [Text.Encoding]::UTF8.GetBytes(([regex]::Replace([IO.File]::ReadAllText($f.Path), '(?ms)^#@do-not-package@.*?^#@end-do-not-package@\r?\n?', '')).Replace('@project-version@', $tocVersion))
                 $out.Write($bytes, 0, $bytes.Length)
             } else { $in.CopyTo($out) }
         } finally { $in.Dispose(); $out.Dispose() }

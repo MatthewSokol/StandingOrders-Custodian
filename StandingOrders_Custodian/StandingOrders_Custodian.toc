@@ -23,3 +23,7 @@ Simple.lua
 Icons.lua
 Marks.lua
 Adapters.lua
+Demo.lua
+#@do-not-package@
+DemoShots.lua
+#@end-do-not-package@

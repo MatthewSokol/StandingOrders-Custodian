@@ -16,6 +16,7 @@ ignore:
   - install.ps1
   - release.ps1
   - .luacheckrc
+  - StandingOrders_Custodian/DemoShots.lua
 
 manual-changelog:
   filename: CHANGELOG.md

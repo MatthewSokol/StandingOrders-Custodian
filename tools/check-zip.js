@@ -36,6 +36,8 @@ try {
   walk(addon, "");
   const dev = all.filter((f) => /^(tools|docs|dist|\.devroutine)\//.test(f) || /\.(ps1|md|js|json)$/i.test(f) || /^\./.test(f));
   if (dev.length) problems.push("dev files: " + dev.join(", "));
+  // The demo tour's screenshot mode hides its DEMO marker: development builds only (wow-mod-dev references/demo.md 5).
+  if (all.includes("DemoShots.lua") || /DemoShots|do-not-package/.test(toc)) problems.push("the dev-only screenshot mode (DemoShots.lua) is in the zip");
   console.log(`${zip}: ${all.length} files, version ${version}`);
 } catch (e) {
   problems.push(e.message);
