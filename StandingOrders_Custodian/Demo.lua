@@ -1,5 +1,6 @@
 -- Custodian: the demo tour (/soc demo). It puts made-up marks on items in your bags and walks you through each
--- feature in the real frames, one step at a time, with a small tour panel (Back, Next, End tour).
+-- feature in the real frames, one step at a time, with a tour panel beside each step's window (the step's lines, Back,
+-- Next, End tour).
 --
 -- It never costs anything (wow-mod-dev references/demo.md):
 --   * In-memory data only: the tour swaps in a copy of the saved data (KS.SwapData), so marks and settings you change
@@ -156,45 +157,46 @@ local function Name(level)
   return id and Link(id) or ("an item marked " .. KS.NAMES[level])
 end
 
--- One step per main feature, in the README's order. show() stages it and returns its chat lines.
+-- One step per main feature, in the README's order. show() stages it and returns its lines (shown in the tour panel
+-- and repeated in chat); frames: the windows it shows, the first one open is the one the panel sits beside.
 local STEPS = {
-  { key = "marks", title = "Marks in your bags", show = function()
+  { key = "marks", title = "Marks in your bags", frames = { "ContainerFrameCombinedBags", "ContainerFrame1" }, show = function()
     Bags()
     return { "Some items in your bags have demo marks now: coin Junk, sparkle Disenchant, letter Mail, key Locked, purple diamond Always on me. Hover one: its tooltip says its mark.",
       "They're for the tour only: your own marks come back when it ends." }
   end },
-  { key = "click", title = "Alt+Click", show = function()
+  { key = "click", title = "Alt+Click", frames = { "ContainerFrameCombinedBags", "ContainerFrame1" }, show = function()
     Bags()
     return { "Change a mark with Alt+Click in your bags. " .. KS.ClickText(),
       "Try it on any item: changes during the tour aren't kept. Alt+Shift+Left-click moves a mark between all characters and this character only." }
   end },
-  { key = "menu", title = "The mark menu", show = function()
+  { key = "menu", title = "The mark menu", frames = { "SOCustodianMarkMenu" }, show = function()
     local id = KS.demo.shown[L.LOCK] or KS.demo.shown[L.JUNK] or 6948
     KS.ShowMarkMenu(id, Link(id))
     return { "The mark menu lists every mark with its icon, the current one ticked. Open it for any item with /soc mark <item>, or make Alt+Click open it: /soc altclick menu." }
   end },
-  { key = "list", title = "Marked items", show = function()
+  { key = "list", title = "Marked items", frames = { "SOCustodianMarks" }, show = function()
     KS.ShowMarkList()
     return { "/soc list shows every marked item plus your bags, most protected first. Type in the search box (a name, or \"locked\", \"junk\"...).",
       "Change a mark with the dropdowns: This character, All characters, and Mark, the one that counts." }
   end },
-  { key = "guards", title = "Guards", show = function()
+  { key = "guards", title = "Guards", frames = { "ContainerFrameCombinedBags", "ContainerFrame1" }, show = function()
     Bags()
     return { ("Locked and Always on me items can't be sold (they're bought straight back), disenchanted, destroyed, traded or mailed. Try it: drag %s out of your bags to destroy it."):format(Name(L.LOCK)),
       "During the tour nothing is sold, destroyed or disenchanted at all, and opening a vendor or the mailbox ends it." }
   end },
-  { key = "tints", title = "Vendor and mailbox tints", show = function()
+  { key = "tints", title = "Vendor and mailbox tints", frames = { "ContainerFrameCombinedBags", "ContainerFrame1" }, show = function()
     Bags()
     SetTint("vendor")
     return { "At a vendor your bags show what can't be sold in red and Junk in blue (shown here without a vendor). At the mailbox, red can't be mailed and Mail is blue.",
       "Turn it off with /soc highlight off." }
   end },
-  { key = "automarks", title = "Auto-marks", show = function()
+  { key = "automarks", title = "Auto-marks", frames = { "SettingsPanel", "InterfaceOptionsFrame" }, show = function()
     KS.OpenSettings()
     return { "New items are marked for you: on a new install, gray items become Junk. Tick Show advanced options for the other rules: white gear, gear this class can't use, crafting materials and Bind on Equip gear.",
       "Settings you change during the tour aren't kept." }
   end },
-  { key = "icons", title = "Mark icon styles", show = function()
+  { key = "icons", title = "Mark icon styles", frames = { "SOCustodianIconCompare" }, show = function()
     KS.ShowIconCompare()
     return { "Pick how marks look: Game icons or Addon icons, shown over items from your bags. Size, corner and opacity are under Mark icons in /soc settings (advanced options)." }
   end },
@@ -206,10 +208,31 @@ local STEPS = {
 KS.DEMO_STEPS = STEPS -- for the smoke test
 
 local panel
+local PANEL_W, TEXT_W = 320, 296
+
+-- The panel's place (wow-mod-dev demo.md 2): beside the right edge of the window the step shows, so it moves with it
+-- (beside its left edge when there's no room on the right), or at the top center for a step with none. Players can
+-- drag it; the next step places it again.
+local function Place(step)
+  if not panel then return end
+  local target
+  for _, name in ipairs(step.frames or {}) do
+    local w = _G[name]
+    if type(w) == "table" and w.IsVisible and w:IsVisible() then target = w break end
+  end
+  panel:ClearAllPoints()
+  if not target then return panel:SetPoint("TOP", UIParent, "TOP", 0, -110) end
+  local right, screen = target.GetRight and target:GetRight(), UIParent.GetRight and UIParent:GetRight()
+  if right and screen and right + PANEL_W + 8 > screen then
+    panel:SetPoint("TOPRIGHT", target, "TOPLEFT", -8, 0)
+  else
+    panel:SetPoint("TOPLEFT", target, "TOPRIGHT", 8, 0)
+  end
+end
 
 local function BuildPanel()
   panel = CreateFrame("Frame", "SOCustodianTour", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
-  panel:SetSize(300, 74)
+  panel:SetSize(PANEL_W, 74)
   panel:SetPoint("TOP", UIParent, "TOP", 0, -110)
   panel:SetFrameStrata("FULLSCREEN_DIALOG")
   panel:SetClampedToScreen(true)
@@ -233,6 +256,11 @@ local function BuildPanel()
   panel.title:SetPoint("LEFT", icon, "RIGHT", 6, 0)
   panel.title:SetPoint("RIGHT", panel, "RIGHT", -64, 0)
   panel.title:SetJustifyH("LEFT")
+  panel.text = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  panel.text:SetPoint("TOPLEFT", 12, -32)
+  panel.text:SetWidth(TEXT_W)
+  panel.text:SetJustifyH("LEFT")
+  panel.text:SetSpacing(2)
   local function Button(text, x, fn)
     local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     b:SetSize(88, 22)
@@ -241,9 +269,9 @@ local function BuildPanel()
     b:SetScript("OnClick", fn)
     return b
   end
-  panel.back = Button("Back", 10, function() KS.DemoCommand("back") end)
-  panel.next = Button("Next", 106, function() KS.DemoCommand("next") end)
-  panel.stop = Button("End tour", 202, function() KS.DemoCommand("off") end)
+  panel.back = Button("Back", 12, function() KS.DemoCommand("back") end)
+  panel.next = Button("Next", 116, function() KS.DemoCommand("next") end)
+  panel.stop = Button("End tour", 220, function() KS.DemoCommand("off") end)
 end
 
 local function Go(i)
@@ -257,10 +285,15 @@ local function Go(i)
   panel.title:SetText(("Custodian tour %d/%d: %s"):format(i, #STEPS, step.title))
   if panel.back.SetEnabled then panel.back:SetEnabled(i > 1) end
   panel.next:SetText(i == #STEPS and "Finish" or "Next")
-  panel:Show()
   local ok, lines = pcall(step.show)
+  lines = ok and lines or { "This step couldn't open its window: " .. tostring(lines) }
+  panel.text:SetText(table.concat(lines, "\n\n"))
+  panel:SetHeight(math.max(74, (panel.text:GetStringHeight() or 0) + 76))
+  panel:Show()
+  Place(step)
+  C_Timer.After(0, function() if KS.demo and KS.demo.step == i then Place(step) end end) -- once the window has its size
   Say("|cffffffff%d/%d %s|r", i, #STEPS, step.title) -- pipes:ok
-  for _, line in ipairs(ok and lines or { "This step couldn't open its window: " .. tostring(lines) }) do Say("%s", line) end
+  for _, line in ipairs(lines) do Say("%s", line) end
   if i < #STEPS then Say("Next: the Next button, or /soc demo next.") end
   if KS.RefreshBagIcons then KS.RefreshBagIcons() end
   Markers()
