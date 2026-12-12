@@ -16,6 +16,8 @@ Pipeline: .devroutine/pipeline.json, run with the dev-routine skill (`pipeline.j
 
 `/soc demo` (Demo.lua) swaps in an in-memory copy of the saved data (`KS.SwapData`) whose marks are only the demo bag's (DemoBag.lua: `KS.DEMO_ITEMS`, 12 real items, the same on every character; never the player's own items, wow-mod-dev 1.24.0), builds every demo tooltip with SetText/AddLine (never SetItemByID, SetHyperlink or SetBagItem: the demo self-test checks it), leaves equipment-set protection out, and `KS.Guard` hands every action to `KS.DemoGuard` (always refuses). Vendor, mailbox, bank, trade, guild bank and auction house end it; so do logout and `/reload` (PLAYER_LOGOUT), before SavedVariables are written. `/soc demo shots` (DemoShots.lua, dev builds only) hides the DEMO marker. A new feature gets its step here in the same unit of work.
 
+**What's new** (WhatsNew.lua): add a version's highlights (1 to 3 lines, 90 characters at most, from its changelog bullets) to `KS.WhatsNew` when its candidate is made; a fix-only version adds none. The intro is the welcome on a new install (its Take the tour button), so a new install gets no What's new.
+
 | Step (`/soc demo <step>`) | Shows | Screenshot |
 |---|---|---|
 | marks | The demo bag: every mark; tooltips say the mark | bags-levels, tooltip (7.1) |
