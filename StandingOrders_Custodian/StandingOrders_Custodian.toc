@@ -25,6 +25,7 @@ Marks.lua
 Adapters.lua
 Demo.lua
 DemoBag.lua
+WhatsNew.lua
 #@do-not-package@
 DemoShots.lua
 #@end-do-not-package@

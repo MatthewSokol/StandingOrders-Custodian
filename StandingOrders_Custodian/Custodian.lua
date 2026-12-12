@@ -2466,6 +2466,17 @@ function KS:ShowIntro()
       Print("You can reopen this with /soc intro.")
     end)
     intro.ok = ok
+    -- The welcome's Take the tour (wow-mod-dev whats-new.md): counts as Got it, then starts /soc demo.
+    local tour = CreateFrame("Button", nil, intro, "UIPanelButtonTemplate")
+    tour:SetSize(110, 24)
+    tour:SetPoint("RIGHT", ok, "LEFT", -8, 0)
+    tour:SetText("Take the tour")
+    tour:SetScript("OnClick", function()
+      db.introSeen = INTRO_VERSION
+      intro:Hide()
+      KS.DemoCommand("")
+    end)
+    intro.tour = tour
     tinsert(UISpecialFrames, "SOCustodianIntro") -- Esc closes it (it shows again next login until "Got it")
   end
   UI.Layout()
@@ -2573,6 +2584,15 @@ local TESTS = {
     local real = KS.demo == nil and StandingOrdersCustodianDB == db or (KS.demo and KS.demo.realDB ~= db)
     d[#d + 1] = Detail("saved data", KS.demo and "tour running: a copy, the real one kept aside" or "the real one",
       real and "pass" or "fail")
+    return Result(d)
+  end },
+  { id = "whatsnew", name = "What's new highlights", run = function()
+    local problems = KS.CheckWhatsNew and KS.CheckWhatsNew(VERSION, KS.IsDevVersion(VERSION)) or { "WhatsNew.lua didn't load" }
+    local d = {}
+    d[#d + 1] = Detail("highlights: versions newest first, X.Y.Z, 1 to 3 lines of 90 characters at most, none newer than this build",
+      #problems == 0 and ("%d versions"):format(#(KS.WhatsNew or {})) or table.concat(problems, "; "), #problems == 0 and "pass" or "fail")
+    local db0 = StandingOrdersCustodianDB
+    d[#d + 1] = Detail("last version seen", tostring(db0 and db0.lastSeenVersion or "none yet"), "pass")
     return Result(d)
   end },
   { id = "saved", name = "Saved marks", run = function()
@@ -2760,6 +2780,7 @@ end
 
 function KS.Help()
   Print("Commands (/custodian works the same as /soc):")
+  print("  /soc whatsnew - what's new in the latest versions")
   print("  /soc demo - a two-minute tour of every feature with made-up marks (next||back||off||list||<step>); nothing in it is kept")
   print("  /soc junk||disenchant||mail||normal||lock||onme <item link or ID> [char||account] - set an item's level (disenchant: kept from vendors, free to disenchant)")
   print("  /soc list [search] - the Marked items window: search, then change any mark (/soc list print: in chat)")
@@ -2819,7 +2840,7 @@ if CONFIRM_ENABLED then LEVEL_CMDS.confirm = CONFIRM end
 KS.COMMANDS = {}
 for _, word in ipairs({ "help", "?", "settings", "config", "options", "list", "marks", "mark", "sets", "set", "scope",
   "icon", "icons", "click", "clicks", "altclick", "automail", "chat", "log", "debug", "highlight", "intro", "protect",
-  "status", "selftest", "test", "simple", "why", "confirm", "demo" }) do KS.COMMANDS[word] = true end
+  "status", "selftest", "test", "simple", "why", "confirm", "demo", "whatsnew" }) do KS.COMMANDS[word] = true end
 for word in pairs(LEVEL_CMDS) do KS.COMMANDS[word] = true end
 
 -- /custodian always works: another addon (Pocket Social - Forever) also uses /soc, and which one wins is up to load order.
@@ -2890,6 +2911,8 @@ SlashCmdList.SOC = function(msg)
     for i = math.max(1, #log - n + 1), #log do print("  " .. log[i]) end
   elseif cmd == "demo" then
     KS.DemoCommand(rest)
+  elseif cmd == "whatsnew" then
+    KS.ShowWhatsNew()
   elseif cmd == "selftest" or cmd == "test" then
     KS.SelfTest()
   elseif cmd == "debug" then
@@ -2937,6 +2960,7 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
   if KS.demo and KS.DEMO_ENDS[event] then KS.EndDemo("You opened " .. KS.DEMO_ENDS[event] .. ", so the tour ended: your own marks are back and work as usual.") end
   if event == "ADDON_LOADED" and arg1 == ADDON then
     local fresh = StandingOrdersCustodianDB == nil -- a new install, not one from 1.0.0 or a test build
+    KS.freshInstall = fresh -- the intro is its welcome, so no What's new (WhatsNew.lua)
     StandingOrdersCustodianDB = StandingOrdersCustodianDB or {}
     db = StandingOrdersCustodianDB
     db.items = db.items or {}

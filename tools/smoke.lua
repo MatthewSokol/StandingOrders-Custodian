@@ -1252,6 +1252,33 @@ do
   RUN_TIMERS()
 end
 
+-- What's new (WhatsNew.lua): once per version after an update, never for a new install (the intro welcomes).
+do
+  local function versions(list) local t = {} for _, e in ipairs(list) do t[#t + 1] = e.v end return table.concat(t, " ") end
+  CHECK("highlights since 1.1.0 in 1.3.0: 1.3.0 and 1.2.0", versions(KS.WhatsNewSince("1.1.0", "1.3.0", false)) == "1.3.0 1.2.0", versions(KS.WhatsNewSince("1.1.0", "1.3.0", false)))
+  CHECK("nothing new when you've seen this version", #KS.WhatsNewSince("1.3.0", "1.3.0", false) == 0)
+  CHECK("a release build shows nothing newer than itself", versions(KS.WhatsNewSince("1.1.0", "1.2.0", false)) == "1.2.0")
+  CHECK("a dev build past 1.2.0 shows the unreleased 1.3.0", versions(KS.WhatsNewSince("1.2.0", "v1.2.0-3-gabc1234", true)) == "1.3.0")
+  CHECK("the highlights table is well formed", #KS.CheckWhatsNew(KS.WhatsNew[1].v, false) == 0, table.concat(KS.CheckWhatsNew(KS.WhatsNew[1].v, false), "; "))
+  CHECK("...and the check catches an entry newer than the build", #KS.CheckWhatsNew("0.9.0", false) == 1)
+  local db, fresh = StandingOrdersCustodianDB, KS.freshInstall
+  KS.freshInstall = false
+  db.lastSeenVersion = nil
+  KS.CheckForWhatsNew()
+  CHECK("an update from before the popup shows What's new", SOCustodianWhatsNew and SOCustodianWhatsNew.seen == KS.WhatsNew[1].v and db.lastSeenVersion == nil)
+  SOCustodianWhatsNew:GetScript("OnHide")(SOCustodianWhatsNew)
+  CHECK("closing it remembers the version", db.lastSeenVersion == KS.WhatsNew[1].v, db.lastSeenVersion)
+  SOCustodianWhatsNew.seen = nil
+  KS.CheckForWhatsNew()
+  CHECK("...so it doesn't show again", rawget(SOCustodianWhatsNew, "seen") == nil)
+  KS.freshInstall, db.lastSeenVersion = true, nil
+  KS.CheckForWhatsNew()
+  CHECK("a new install gets no What's new, and remembers the version", rawget(SOCustodianWhatsNew, "seen") == nil and db.lastSeenVersion == KS.WhatsNew[1].v, db.lastSeenVersion)
+  KS.freshInstall = fresh
+  CALL("/soc whatsnew", SlashCmdList.SOC, "whatsnew")
+  CHECK("/soc whatsnew shows it again", SOCustodianWhatsNew.seen == KS.WhatsNew[1].v)
+end
+
 -- Last, since some words toggle things (debug, highlight): KS.COMMANDS lists every /soc word, and the handler
 -- knows each one.
 do
