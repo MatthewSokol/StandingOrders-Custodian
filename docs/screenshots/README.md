@@ -20,5 +20,11 @@ The README and every addon page show these. Take them on a test character, then 
 | `intro.png` | The intro window. Caption: "What Locked protects, shown once on first login." |
 | `mark-menu.png` | The mark menu over the bags (demo tour step 3, `/soc demo menu`). Caption: "Pick any mark from a menu: /soc mark <item>, or set Alt+Click to open it." |
 | `icon-styles.png` | The Mark icon styles window (`/soc demo icons`). Caption: "Game icons or Custodian's own: compare them over items from your bags." |
+| `demo-tour.png` | The demo tour, step 1 (`/soc demo`). Caption: "New here? Type /soc demo for a two-minute tour of every feature." |
+| `demo-bag-tooltip.png` | The tour's demo bag with a marked item's tooltip (`/soc demo marks`). Caption: "Each mark has an icon, and the tooltip says which." |
+| `vendor-tints.png` | Vendor tints on the demo bag (`/soc demo tints`). Caption: "At a vendor, red can't be sold and Junk shows blue." |
+| `default-marking.png` | The advanced options, Default marking dropdown open (`/soc demo advanced`, cropped to the settings). Caption: "Mark for all characters, one character, or one copy." |
+| `whats-new.png` | What's new after an update (`/soc whatsnew`). Caption: "After an update, a short list of what's new." |
+| `alt-click.gif` | Alt+Left-click cycling one item's mark on the demo bag (`/soc demo click`). Caption: "Alt+Click an item to change its mark." |
 
 Save them as PNG at the game's resolution (crop to the area that matters), check every name is hidden, then commit them here and add each with its caption under `## Screenshots` in `docs/listing.md`; also upload them to the CurseForge project's Images tab with the same captions.
