@@ -7,7 +7,10 @@
 
 local KS = StandingOrdersCustodian
 local L = KS.LEVELS
-local RED, BLUE = { 1, 0.1, 0.1, 0.35 }, { 0.2, 0.55, 1, 0.38 }
+-- A fill over the item plus a solid 2 px border, so the tint reads in any bag addon and at small sizes (the fill alone
+-- was too faint over busy item art).
+local RED, BLUE = { 1, 0.1, 0.1, 0.5 }, { 0.2, 0.55, 1, 0.5 }
+local EDGE = 2
 local tints = setmetatable({}, { __mode = "k" }) -- bag button -> its tint texture (no new fields on other addons' frames)
 local where -- "vendor", "mail" or nil
 
@@ -52,21 +55,38 @@ function KS.HighlightColor(level, place)
   end
 end
 
+-- A tint's fill and border pieces together (textures have no OnShow/OnHide to hang them on).
+local function Shown(tex, on)
+  local verb = on and "Show" or "Hide"
+  tex[verb](tex)
+  for _, e in ipairs(tex.edges or {}) do e[verb](e) end
+end
+
 -- Called for each bag button when its icon is updated (Custodian.lua's UpdateButton) and on a refresh.
 function KS.UpdateHighlight(btn, bag, slot)
   local color = KS.GetHighlight() and KS.HighlightPlace() and bag and slot and KS.HighlightColor(KS.GetSlotLevel(bag, slot))
   local tex = tints[btn]
   if not color then
-    if tex then tex:Hide() end
+    if tex then Shown(tex, false) end
     return
   end
   if not tex then
     tex = btn:CreateTexture(nil, "OVERLAY", nil, 5) -- under the mark icon (sublevel 7)
     tex:SetAllPoints(btn)
+    tex.edges = {}
+    for _, side in ipairs({ { "TOPLEFT", "TOPRIGHT", nil, EDGE }, { "BOTTOMLEFT", "BOTTOMRIGHT", nil, EDGE },
+        { "TOPLEFT", "BOTTOMLEFT", EDGE, nil }, { "TOPRIGHT", "BOTTOMRIGHT", EDGE, nil } }) do
+      local e = btn:CreateTexture(nil, "OVERLAY", nil, 6)
+      e:SetPoint(side[1], btn, side[1])
+      e:SetPoint(side[2], btn, side[2])
+      if side[3] then e:SetWidth(side[3]) else e:SetHeight(side[4]) end
+      tex.edges[#tex.edges + 1] = e
+    end
     tints[btn] = tex
   end
   tex:SetColorTexture(color[1], color[2], color[3], color[4])
-  tex:Show()
+  for _, e in ipairs(tex.edges) do e:SetColorTexture(color[1], color[2], color[3], 1) end
+  Shown(tex, true)
 end
 
 -- The tint shown on a bag button right now (for the self-test and the smoke test), or nil.

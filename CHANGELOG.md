@@ -11,6 +11,10 @@ gets its own version, and a release publishes one of them.
 - **Demo tour:** `/soc demo` walks you through every feature in two minutes, with made-up marks on a demo bag of real game items (the same on every character; your own marks are put aside until it ends) and Custodian's real windows, one step at a time (Back, Next, End tour on a small panel). Nothing you do in it is kept, nothing can be sold, destroyed, disenchanted or mailed while it runs, every Custodian window says DEMO, and opening a vendor or the mailbox ends it.
 - **What's new:** after an update, a small window shows once what's new since the version you last saw, with **Take the tour**; `/soc whatsnew` shows it again. A new install gets the intro, which now has **Take the tour** too.
 
+### Changed
+
+- **Stronger vendor and mailbox tints:** a solid red or blue border around each tinted item and a deeper fill, so they show in every bag addon and over busy item art. The settings page's longer notes also wrap clear of its scroll bar.
+
 ### Fixed
 
 - **`/soc list print` fits in chat:** a heading per mark with its count, then its items 8 to a line, at most 24 per mark (the Marked items window, `/soc list`, has them all). Items the game hadn't loaded showed as "item:12345"; the list now waits a moment for their names.

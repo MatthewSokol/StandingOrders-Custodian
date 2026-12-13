@@ -1833,7 +1833,7 @@ end
 local function Note(panel, text, anchor, x, y)
   local fs = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
   fs:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", x or 0, y or -4)
-  fs:SetWidth(560)
+  fs:SetWidth(540 - (x or 0)) -- an indented note gives up its indent, so no note runs under the scroll bar
   fs:SetJustifyH("LEFT")
   fs:SetText(text)
   return fs
