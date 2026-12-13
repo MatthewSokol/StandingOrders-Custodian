@@ -1,11 +1,12 @@
--- Custodian: the demo tour (/soc demo). It puts made-up marks on items in your bags and walks you through each
--- feature in the real frames, one step at a time, with a tour panel beside each step's window (the step's lines, Back,
+-- Custodian: the demo tour (/soc demo). It shows made-up marks on a demo bag of real game items (DemoBag.lua) and
+-- walks you through each feature in the real frames, one step at a time, with a tour panel beside each step's window (the step's lines, Back,
 -- Next, End tour).
 --
 -- It never costs anything (wow-mod-dev references/demo.md):
 --   * In-memory data only: the tour swaps in a copy of the saved data (KS.SwapData), so marks and settings you change
 --     during it are thrown away, and the real tables come back when it ends, at /reload and at logout.
---   * Demo marks go only on items with no mark of their own, so nothing you protect is ever lowered.
+--   * It never relies on what you carry: its marks are on the demo bag's items, the same on every character, and
+--     during it your own marks are put aside (the copy starts with none), so every screenshot can be staged anywhere.
 --   * One guard refuses every item-losing action while it runs (KS.DemoGuard, called from KS.Guard), the disenchant
 --     cover takes every bag slot, and buybacks, the bank guard and auto-marks pause.
 --   * Opening a vendor, the mailbox, the bank, a trade or the auction house ends the tour first, so nothing acts on
@@ -33,85 +34,10 @@ end
 local function Link(id) return select(2, GetItemInfo(id)) or ("item:" .. id) end
 
 ---------------------------------------------------------------------------------------------------
--- Demo marks: on items in your bags that have no mark (so a real mark is never lowered), one of each kind where
--- your bags allow, plus a few common items for the Marked items window.
-
-local EXTRA = { { 6948, L.ONME }, { 2589, L.MAIL, "char" }, { 4306, L.MAIL, "char" }, { 2770, L.MAIL }, { 4865, L.JUNK } }
-
-local function Pick(id)
-  local _, _, quality, _, _, _, _, _, equipLoc, _, _, classID = GetItemInfo(id)
-  if id == 6948 then return L.ONME end
-  if quality == 0 then return L.JUNK end
-  if classID == 7 then return L.MAIL end
-  if equipLoc and equipLoc ~= "" then return (quality or 0) >= 2 and L.DISENCHANT or L.LOCK end
-end
-
--- Runs on the real data, before the swap. Returns { [level] = itemID } for the tour's lines.
--- Every kind should show in your bags, even when auto-marks have marked nearly everything: a kind your bags already
--- have a real mark of counts as shown; otherwise an unmarked item gets it; otherwise Locked, Always on me and
--- Disenchant may go on an item whose own mark protects less (Junk or Mail: raising protection, never lowering it).
-local function Stage(demoDB, demoCDB)
-  local shown, free, used, real, lower = {}, {}, {}, {}, {}
-  for bag = 0, NUM_BAGS do
-    for slot = 1, (C.GetContainerNumSlots(bag) or 0) do
-      local info = C.GetContainerItemInfo(bag, slot)
-      local id = info and info.itemID
-      if id and not used[id] then
-        used[id] = true
-        local level, own = KS.GetSlotLevel(bag, slot), KS.GetLevel(id)
-        if level == L.NORMAL and own == L.NORMAL then
-          local want = Pick(id)
-          if want and not shown[want] then
-            shown[want] = id
-          else
-            free[#free + 1] = id
-          end
-        elseif level == own then -- an item mark (not a copy's own mark, which an item mark couldn't change)
-          real[level] = real[level] or id
-          if level < L.NORMAL then lower[#lower + 1] = { id = id, level = level } end
-        end
-      end
-    end
-  end
-  local raised = {}
-  for _, level in ipairs({ L.LOCK, L.JUNK, L.MAIL, L.ONME, L.DISENCHANT }) do
-    if not shown[level] then
-      if real[level] then
-        shown[level], raised[real[level]] = real[level], true -- already marked so: nothing to stage
-      elseif #free > 0 then
-        shown[level] = table.remove(free, 1)
-      else
-        for k, e in ipairs(lower) do
-          if e.level < level and not raised[e.id] then
-            shown[level], raised[e.id] = e.id, true
-            table.remove(lower, k)
-            break
-          end
-        end
-      end
-    end
-  end
-  for level, id in pairs(shown) do
-    if level ~= KS.GetLevel(id) then
-      -- This character's mark wins over an account one, so a raised item shows its demo mark.
-      if level == L.MAIL or KS.GetLevel(id) ~= L.NORMAL then demoCDB.items[id] = level else demoDB.items[id] = level end
-    end
-  end
-  for _, e in ipairs(EXTRA) do
-    local id, level, scope = e[1], e[2], e[3]
-    if not used[id] and KS.GetLevel(id) == L.NORMAL then
-      if scope == "char" then demoCDB.items[id] = level else demoDB.items[id] = level end
-      shown[level] = shown[level] or id
-    end
-  end
-  return shown
-end
-
----------------------------------------------------------------------------------------------------
 -- The DEMO marker on every Custodian window (created when the window first exists, shown while the tour runs).
 
 local WINDOWS = { "SOCustodianMarks", "SOCustodianMarkMenu", "SOCustodianIconCompare", "SOCustodianIntro",
-  "SOCustodianSettings", "SOCustodianTour" }
+  "SOCustodianSettings", "SOCustodianTour", "SOCustodianDemoBag" }
 local markers = {}
 
 function KS.DemoMarkerShown() return KS.demo ~= nil and not KS.demo.shots end
@@ -164,7 +90,8 @@ end
 -- The tour
 
 local function CloseWindows()
-  for _, name in ipairs({ "SOCustodianMarks", "SOCustodianMarkMenu", "SOCustodianIconCompare", "SOCustodianIntro" }) do
+  for _, name in ipairs({ "SOCustodianMarks", "SOCustodianMarkMenu", "SOCustodianIconCompare", "SOCustodianIntro",
+    "SOCustodianDemoBag" }) do
     local w = _G[name]
     if type(w) == "table" and w.Hide then w:Hide() end
   end
@@ -179,7 +106,6 @@ local function SetTint(place)
   if KS.RefreshHighlights then KS.RefreshHighlights() end
 end
 
-local function Bags() if OpenAllBags then pcall(OpenAllBags) end end
 
 local function Name(level)
   local id = KS.demo and KS.demo.shown[level]
@@ -189,15 +115,15 @@ end
 -- One step per main feature, in the README's order. show() stages it and returns its lines (shown in the tour panel
 -- and repeated in chat); frames: the windows it shows, the first one open is the one the panel sits beside.
 local STEPS = {
-  { key = "marks", title = "Marks in your bags", frames = { "ContainerFrameCombinedBags", "ContainerFrame1" }, show = function()
-    Bags()
-    return { "Some items in your bags have demo marks now: coin Junk, sparkle Disenchant, letter Mail, key Locked, purple diamond Always on me. Hover one: its tooltip says its mark.",
-      "They're for the tour only: your own marks come back when it ends." }
+  { key = "marks", title = "Marks on items", frames = { "SOCustodianDemoBag" }, show = function()
+    KS.ShowDemoBag()
+    return { "This demo bag shows each mark: coin Junk, sparkle Disenchant, letter Mail, key Locked, purple diamond Always on me. Hover an item: its tooltip says its mark.",
+      "The marks are made up, and your own are put aside until the tour ends." }
   end },
-  { key = "click", title = "Alt+Click", frames = { "ContainerFrameCombinedBags", "ContainerFrame1" }, show = function()
-    Bags()
-    return { "Change a mark with Alt+Click in your bags. " .. KS.ClickText(),
-      "Try it on any item: changes during the tour aren't kept. Alt+Shift+Left-click moves a mark between all characters and this character only." }
+  { key = "click", title = "Alt+Click", frames = { "SOCustodianDemoBag" }, show = function()
+    KS.ShowDemoBag()
+    return { "In your bags, Alt+Click changes a mark. " .. KS.ClickText(),
+      "Try it here on the demo bag: changes during the tour aren't kept. Alt+Shift+Left-click moves a mark between all characters and this character only." }
   end },
   { key = "menu", title = "The mark menu", frames = { "SOCustodianMarkMenu" }, show = function()
     local id = KS.demo.shown[L.LOCK] or KS.demo.shown[L.JUNK] or 6948
@@ -209,15 +135,15 @@ local STEPS = {
     return { "/soc list shows every marked item plus your bags, most protected first. Type in the search box (a name, or \"locked\", \"junk\"...).",
       "Change a mark with the dropdowns: This character, All characters, and Mark, the one that counts." }
   end },
-  { key = "guards", title = "Guards", frames = { "ContainerFrameCombinedBags", "ContainerFrame1" }, show = function()
-    Bags()
-    return { ("Locked and Always on me items can't be sold (they're bought straight back), disenchanted, destroyed, traded or mailed. Try it: drag %s out of your bags to destroy it."):format(Name(L.LOCK)),
+  { key = "guards", title = "Guards", frames = { "SOCustodianDemoBag" }, show = function()
+    KS.ShowDemoBag(nil, true)
+    return { ("Locked and Always on me items can't be sold (they're bought straight back), disenchanted, destroyed, traded or mailed. With Disenchant ready, their slots turn red like these: click %s to try."):format(Name(L.LOCK)),
       "During the tour nothing is sold, destroyed or disenchanted at all, and opening a vendor or the mailbox ends it." }
   end },
-  { key = "tints", title = "Vendor and mailbox tints", frames = { "ContainerFrameCombinedBags", "ContainerFrame1" }, show = function()
-    Bags()
+  { key = "tints", title = "Vendor and mailbox tints", frames = { "SOCustodianDemoBag" }, show = function()
+    KS.ShowDemoBag("vendor")
     SetTint("vendor")
-    return { "At a vendor your bags show what can't be sold in red and Junk in blue (shown here without a vendor). At the mailbox, red can't be mailed and Mail is blue.",
+    return { "At a vendor your bags show what can't be sold in red and Junk in blue (shown here without a vendor). At the mailbox, red can't be mailed and Mail is blue: /soc demo mailtints.",
       "Turn it off with /soc highlight off." }
   end },
   { key = "automarks", title = "Auto-marks", frames = { "SettingsPanel", "InterfaceOptionsFrame" }, show = function()
@@ -227,7 +153,7 @@ local STEPS = {
   end },
   { key = "icons", title = "Mark icon styles", frames = { "SOCustodianIconCompare" }, show = function()
     KS.ShowIconCompare()
-    return { "Pick how marks look: Game icons or Addon icons, shown over items from your bags. Size, corner and opacity are under Mark icons in /soc settings (advanced options)." }
+    return { "Pick how marks look: Game icons or Addon icons, shown over the demo bag's items. Size, corner and opacity are under Mark icons in /soc settings (advanced options)." }
   end },
   { key = "done", title = "You're set", show = function()
     return { "That's the tour. To start for real, Alt+Click an item in your bags, or open /soc settings.",
@@ -235,6 +161,22 @@ local STEPS = {
   end },
 }
 KS.DEMO_STEPS = STEPS -- for the smoke test
+
+-- Scenarios outside the tour, for screenshots and checks (/soc demo <name>, listed by /soc demo list).
+local EXTRA = {
+  { key = "mailtints", title = "Mailbox tints", frames = { "SOCustodianDemoBag" }, show = function()
+    KS.ShowDemoBag("mail")
+    SetTint("mail")
+    return { "At the mailbox: red can't be mailed (Locked, Always on me), blue is marked Mail." }
+  end },
+  { key = "advanced", title = "Advanced options", frames = { "SettingsPanel", "InterfaceOptionsFrame" }, show = function()
+    KS.SetShowAdvanced(true) -- the tour's copy of your settings
+    KS.OpenSettings()
+    if KS.RefreshSettings then KS.RefreshSettings() end
+    return { "The advanced options: the Alt+Click sequence, more auto-marks, Default marking (Account wide, Per character, Per copy), chat logging, mark icons and equipment sets." }
+  end },
+}
+KS.DEMO_EXTRA = EXTRA
 
 local panel
 local PANEL_W, TEXT_W = 320, 296
@@ -328,6 +270,23 @@ local function Go(i)
   Markers()
 end
 
+-- An extra scenario: shown like a step, outside the count (Next goes on with the tour from where it was).
+local function GoExtra(step)
+  CloseWindows()
+  SetTint(nil)
+  if not panel then BuildPanel() end
+  panel.title:SetText(("Custodian tour: %s"):format(step.title))
+  local ok, lines = pcall(step.show)
+  lines = ok and lines or { "This scenario couldn't open its window: " .. tostring(lines) }
+  panel.text:SetText(table.concat(lines, "\n\n"))
+  panel:SetHeight(math.max(74, (panel.text:GetStringHeight() or 0) + 76))
+  panel:Show()
+  Place(step)
+  C_Timer.After(0, function() if KS.demo then Place(step) end end)
+  for _, line in ipairs(lines) do Say("%s", line) end
+  Markers()
+end
+
 local function Start()
   if KS.demo then return true end
   if InCombatLockdown and InCombatLockdown() then KS.Err("The tour can't start in combat.") return false end
@@ -341,14 +300,15 @@ local function Start()
   local realDB, realCDB = StandingOrdersCustodianDB, StandingOrdersCustodianCharDB
   if not (realDB and realCDB) then return false end
   local demoDB, demoCDB = Copy(realDB), Copy(realCDB)
-  demoDB.items, demoCDB.items = demoDB.items or {}, demoCDB.items or {}
+  -- Your own marks are put aside: the tour's marks are the demo bag's (DemoBag.lua), the same on every character.
+  demoDB.items, demoCDB.items, demoDB.copyMarks = {}, {}, {}
   -- The tour shows Alt+Click moving the mark along the sequence even if you have it open the menu (/soc altclick
   -- menu): the menu has its own step. Your setting is untouched (this is the tour's copy).
   demoDB.altClick = "cycle"
-  local shown = Stage(demoDB, demoCDB)
+  local shown = KS.SeedDemoMarks(demoDB, demoCDB)
   KS.demo = { realDB = realDB, realCDB = realCDB, shown = shown, step = 1 }
   KS.SwapData(demoDB, demoCDB)
-  Say("Demo started: made-up marks in your real windows. Nothing you do in it is kept, and nothing can be sold, destroyed or mailed.")
+  Say("Demo started: made-up marks on a demo bag and in your real windows. Nothing you do in it is kept, and nothing can be sold, destroyed or mailed.")
   return true
 end
 
@@ -370,6 +330,9 @@ end
 local function StepOf(word)
   for i, s in ipairs(STEPS) do if s.key == word then return i end end
 end
+local function ExtraOf(word)
+  for _, s in ipairs(EXTRA) do if s.key == word then return s end end
+end
 
 -- /soc demo [next|back|off|list|<scenario>]
 function KS.DemoCommand(rest)
@@ -379,8 +342,10 @@ function KS.DemoCommand(rest)
     else KS.Print("The tour isn't running. /soc demo starts it.") end
   elseif word == "list" then
     local names = {}
-    for _, s in ipairs(STEPS) do names[#names + 1] = s.key end
-    KS.Print("Tour steps: %s (/soc demo <step> jumps to one).", table.concat(names, ", "))
+    for _, st in ipairs(STEPS) do names[#names + 1] = st.key end
+    local extra = {}
+    for _, st in ipairs(EXTRA) do extra[#extra + 1] = st.key end
+    KS.Print("Tour steps: %s; more scenarios: %s (/soc demo <name> shows one).", table.concat(names, ", "), table.concat(extra, ", "))
   elseif word == "shots" then
     if KS.DemoShots then KS.DemoShots() else KS.Print("Screenshot mode is only in development builds.") end
   elseif word == "next" or word == "back" then
@@ -392,6 +357,8 @@ function KS.DemoCommand(rest)
     if Start() then Go(KS.demo.step) end
   elseif StepOf(word) then
     if Start() then Go(StepOf(word)) end
+  elseif ExtraOf(word) then
+    if Start() then GoExtra(ExtraOf(word)) end
   else
     KS.Print("Unknown tour step \"%s\". /soc demo list shows them.", word)
   end
