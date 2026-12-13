@@ -1259,6 +1259,9 @@ do
   CHECK("nothing new when you've seen this version", #KS.WhatsNewSince("1.3.0", "1.3.0", false) == 0)
   CHECK("a release build shows nothing newer than itself", versions(KS.WhatsNewSince("1.1.0", "1.2.0", false)) == "1.2.0")
   CHECK("a dev build past 1.2.0 shows the unreleased 1.3.0", versions(KS.WhatsNewSince("1.2.0", "v1.2.0-3-gabc1234", true)) == "1.3.0")
+  CHECK("title: a dev build shows the coming version, not its last tag",
+    KS.WhatsNewTitleVersion({ { v = "1.3.0" } }, "v1.2.0-3-gabc1234") == "1.3.0")
+  CHECK("title: a fix-only patch keeps its own number", KS.WhatsNewTitleVersion({ { v = "1.2.0" } }, "1.2.1") == "1.2.1")
   CHECK("the highlights table is well formed", #KS.CheckWhatsNew(KS.WhatsNew[1].v, false) == 0, table.concat(KS.CheckWhatsNew(KS.WhatsNew[1].v, false), "; "))
   CHECK("...and the check catches an entry newer than the build", #KS.CheckWhatsNew("0.9.0", false) == 1)
   local db, fresh = StandingOrdersCustodianDB, KS.freshInstall

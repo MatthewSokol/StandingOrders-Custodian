@@ -134,12 +134,26 @@ local function Show(list, seen, heading)
   win:Show()
 end
 
+-- The title's version (wow-mod-dev whats-new.md): the newest entry shown when it's newer than the running X.Y.Z (a
+-- dev build's X.Y.Z is the last tag, under the coming version's lines), else the running version (a fix-only patch
+-- keeps its own number over the previous version's lines).
+function KS.WhatsNewTitleVersion(list, running)
+  local version = running and running:match("%d+%.%d+%.%d+")
+  local newest = list and list[1] and list[1].v
+  if newest and (not version or Parse(newest) > Parse(version)) then version = newest end
+  return version or ""
+end
+
+local function Heading(list, running)
+  return ("What's new in Standing Orders: Custodian %s"):format(KS.WhatsNewTitleVersion(list, running))
+end
+
 -- /soc whatsnew: the latest highlights, whatever you've seen.
 function KS.ShowWhatsNew()
   local running, dev = Running()
   local list, newest = KS.WhatsNewSince(nil, running, dev)
   if #list == 0 then return KS.Print("Nothing new to show yet.") end
-  Show(list, newest, "Standing Orders: Custodian - What's new")
+  Show(list, newest, Heading(list, running))
 end
 
 -- After login: once per version, never in combat or over the intro.
@@ -160,7 +174,7 @@ local function Check()
     if remember then db.lastSeenVersion = remember end -- a fix-only update: nothing to show
     return
   end
-  Show(list, remember, "Standing Orders: Custodian - What's new")
+  Show(list, remember, Heading(list, running))
 end
 
 local function TryShow()
