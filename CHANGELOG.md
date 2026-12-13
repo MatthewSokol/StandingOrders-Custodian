@@ -8,7 +8,7 @@ gets its own version, and a release publishes one of them.
 
 ### Added
 
-- **Demo tour:** `/soc demo` walks you through every feature in two minutes, with made-up marks on items in your bags and Custodian's real windows, one step at a time (Back, Next, End tour on a small panel). Nothing you do in it is kept, nothing can be sold, destroyed, disenchanted or mailed while it runs, every Custodian window says DEMO, and opening a vendor or the mailbox ends it.
+- **Demo tour:** `/soc demo` walks you through every feature in two minutes, with made-up marks on a demo bag of real game items (the same on every character; your own marks are put aside until it ends) and Custodian's real windows, one step at a time (Back, Next, End tour on a small panel). Nothing you do in it is kept, nothing can be sold, destroyed, disenchanted or mailed while it runs, every Custodian window says DEMO, and opening a vendor or the mailbox ends it.
 
 ### Fixed
 

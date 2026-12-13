@@ -14,19 +14,21 @@ Pipeline: .devroutine/pipeline.json, run with the dev-routine skill (`pipeline.j
 
 ## Demo
 
-`/soc demo` (Demo.lua) swaps in an in-memory copy of the saved data (`KS.SwapData`), puts demo marks only on unmarked items, and `KS.Guard` hands every action to `KS.DemoGuard` (always refuses). Vendor, mailbox, bank, trade, guild bank and auction house end it; so do logout and `/reload` (PLAYER_LOGOUT), before SavedVariables are written. `/soc demo shots` (DemoShots.lua, dev builds only) hides the DEMO marker. A new feature gets its step here in the same unit of work.
+`/soc demo` (Demo.lua) swaps in an in-memory copy of the saved data (`KS.SwapData`) whose marks are only the demo bag's (DemoBag.lua: `KS.DEMO_ITEMS`, 12 real items, the same on every character; never the player's own items, wow-mod-dev 1.24.0), builds every demo tooltip with SetText/AddLine (never SetItemByID, SetHyperlink or SetBagItem: the demo self-test checks it), leaves equipment-set protection out, and `KS.Guard` hands every action to `KS.DemoGuard` (always refuses). Vendor, mailbox, bank, trade, guild bank and auction house end it; so do logout and `/reload` (PLAYER_LOGOUT), before SavedVariables are written. `/soc demo shots` (DemoShots.lua, dev builds only) hides the DEMO marker. A new feature gets its step here in the same unit of work.
 
 | Step (`/soc demo <step>`) | Shows | Screenshot |
 |---|---|---|
-| marks | Demo marks on bag items, one of each kind; tooltips say the mark | bags with every icon |
-| click | Alt+Click sequence (try it: changes go to the copy) | - |
+| marks | The demo bag: every mark; tooltips say the mark | bags-levels, tooltip (7.1) |
+| click | Alt+Click on the demo bag (changes go to the copy) | Alt+Click GIF |
 | menu | The mark menu for the demo Locked item | mark menu |
-| list | The Marked items window | Marked items |
-| guards | Try destroying the demo Locked item: refused | - |
-| tints | Vendor tints without a vendor (red can't be sold, blue Junk) | tinted bags |
+| list | The Marked items window (the demo items) | marked-items (7.3) |
+| guards | The disenchant cover on the demo bag; click Shadowfang: refused | - |
+| tints | Vendor tints on the demo bag (red can't be sold, blue Junk) | vendor-tints (7.2) |
 | automarks | `/soc settings` | settings |
 | icons | `/soc icon compare` | icon styles |
-| done | How to start for real, how to replay | - |
+| done | How to start for real, how to replay | demo-tour (7.7): any step |
+| mailtints (extra) | Mailbox tints on the demo bag | - |
+| advanced (extra) | `/soc settings` with the advanced options shown | default-marking (7.6) |
 
 ## Notes
 

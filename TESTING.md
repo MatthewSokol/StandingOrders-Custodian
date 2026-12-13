@@ -144,7 +144,7 @@ Part of the release pipeline in `RELEASING.md`. Before you start: `node tools/gr
 <details open>
 <summary><b>10 Demo tour and What's new</b> · 0 / 3</summary>
 
-- [ ] 10.1 [beta] The whole tour: `/soc demo`, then Next through every step (9). Each step opens its window (bags with demo marks of every kind, the mark menu, Marked items, the red and blue vendor tints without a vendor, the settings, the icon styles) and prints 1 to 3 chat lines; every Custodian window shows DEMO and item tooltips say (DEMO). In the Guards step, drag the demo Locked item out of your bags to destroy it: refused ("DEMO: ... Custodian stops this"). Finish (or End tour): "Tour over", the demo marks are gone and your own marks are as before; no Lua errors
+- [ ] 10.1 [beta] The whole tour: `/soc demo`, then Next through every step (9). The bag steps show a Demo bag window of 12 real items (Shadowfang, Hearthstone, Linen Cloth...) with every mark; the tour panel sits beside each step's window; every Custodian window shows DEMO; hovering a demo item shows only its name, its mark and "(DEMO)", no other addon's lines. Alt+Click a demo item: its mark moves along the sequence. In the Guards step, click Shadowfang: refused ("DEMO: ... Custodian stops this"). Your own bags show none of your marks during the tour. Finish (or End tour): "Tour over", your own marks are back as before; no Lua errors
 - [ ] 10.2 [release] Talk to a vendor during the tour: chat says the tour ended, the tour panel closes, and your own marks work there as usual (a Locked item you sell is bought straight back)
 - [ ] 10.3 [backlog] `/reload` during the tour: afterwards no demo marks are left and `/soc list` shows only your own
 
