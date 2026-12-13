@@ -47,29 +47,55 @@ local function Pick(id)
 end
 
 -- Runs on the real data, before the swap. Returns { [level] = itemID } for the tour's lines.
+-- Every kind should show in your bags, even when auto-marks have marked nearly everything: a kind your bags already
+-- have a real mark of counts as shown; otherwise an unmarked item gets it; otherwise Locked, Always on me and
+-- Disenchant may go on an item whose own mark protects less (Junk or Mail: raising protection, never lowering it).
 local function Stage(demoDB, demoCDB)
-  local shown, free, used = {}, {}, {}
+  local shown, free, used, real, lower = {}, {}, {}, {}, {}
   for bag = 0, NUM_BAGS do
     for slot = 1, (C.GetContainerNumSlots(bag) or 0) do
       local info = C.GetContainerItemInfo(bag, slot)
       local id = info and info.itemID
-      if id and not used[id] and KS.GetLevel(id) == L.NORMAL and KS.GetSlotLevel(bag, slot) == L.NORMAL then
+      if id and not used[id] then
         used[id] = true
-        local want = Pick(id)
-        if want and not shown[want] then
-          shown[want] = id
-        else
-          free[#free + 1] = id
+        local level, own = KS.GetSlotLevel(bag, slot), KS.GetLevel(id)
+        if level == L.NORMAL and own == L.NORMAL then
+          local want = Pick(id)
+          if want and not shown[want] then
+            shown[want] = id
+          else
+            free[#free + 1] = id
+          end
+        elseif level == own then -- an item mark (not a copy's own mark, which an item mark couldn't change)
+          real[level] = real[level] or id
+          if level < L.NORMAL then lower[#lower + 1] = { id = id, level = level } end
         end
       end
     end
   end
-  -- Fill the kinds your bags had no natural item for, most important first.
+  local raised = {}
   for _, level in ipairs({ L.LOCK, L.JUNK, L.MAIL, L.ONME, L.DISENCHANT }) do
-    if not shown[level] and #free > 0 then shown[level] = table.remove(free, 1) end
+    if not shown[level] then
+      if real[level] then
+        shown[level], raised[real[level]] = real[level], true -- already marked so: nothing to stage
+      elseif #free > 0 then
+        shown[level] = table.remove(free, 1)
+      else
+        for k, e in ipairs(lower) do
+          if e.level < level and not raised[e.id] then
+            shown[level], raised[e.id] = e.id, true
+            table.remove(lower, k)
+            break
+          end
+        end
+      end
+    end
   end
   for level, id in pairs(shown) do
-    if level == L.MAIL then demoCDB.items[id] = level else demoDB.items[id] = level end
+    if level ~= KS.GetLevel(id) then
+      -- This character's mark wins over an account one, so a raised item shows its demo mark.
+      if level == L.MAIL or KS.GetLevel(id) ~= L.NORMAL then demoCDB.items[id] = level else demoDB.items[id] = level end
+    end
   end
   for _, e in ipairs(EXTRA) do
     local id, level, scope = e[1], e[2], e[3]
@@ -97,8 +123,11 @@ local function Markers()
     if type(w) == "table" and w.CreateFontString then
       local m = markers[name]
       if not m and on then
-        m = w:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-        m:SetPoint("TOPRIGHT", w, "TOPRIGHT", -28, -28)
+        -- The tour panel's marker sits in its title row (the title stops 64 px short of the right edge for it), so it
+        -- never covers the step's text; the other windows keep it below their close button.
+        local tour = name == "SOCustodianTour"
+        m = w:CreateFontString(nil, "OVERLAY", tour and "GameFontNormal" or "GameFontNormalLarge")
+        m:SetPoint("TOPRIGHT", w, "TOPRIGHT", tour and -10 or -28, tour and -10 or -28)
         m:SetText("|cffff8000DEMO|r") -- pipes:ok
         markers[name] = m
       end
@@ -313,6 +342,9 @@ local function Start()
   if not (realDB and realCDB) then return false end
   local demoDB, demoCDB = Copy(realDB), Copy(realCDB)
   demoDB.items, demoCDB.items = demoDB.items or {}, demoCDB.items or {}
+  -- The tour shows Alt+Click moving the mark along the sequence even if you have it open the menu (/soc altclick
+  -- menu): the menu has its own step. Your setting is untouched (this is the tour's copy).
+  demoDB.altClick = "cycle"
   local shown = Stage(demoDB, demoCDB)
   KS.demo = { realDB = realDB, realCDB = realCDB, shown = shown, step = 1 }
   KS.SwapData(demoDB, demoCDB)

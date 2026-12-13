@@ -1184,6 +1184,26 @@ do
   CALL("/soc demo nonsense", SlashCmdList.SOC, "demo nonsense")
   CHECK("an unknown step says so", CHAT_HAS("Unknown tour step"), CHAT[1])
   CALL("/soc demo shots (dev build)", SlashCmdList.SOC, "demo shots")
+  -- Bags where auto-marks marked everything (Junk and Mail only): the tour still shows every kind, by raising
+  -- protection on marked items, never lowering it. Alt+Click cycles during the tour even with /soc altclick menu.
+  for _, id in ipairs({ 7200, 7204, 7205 }) do KS.SetMarkIn(id, "account", L.JUNK) end
+  for _, id in ipairs({ 7201, 7202, 7203 }) do KS.SetMarkIn(id, "account", L.MAIL) end
+  STUB_BAGS = { [0] = { 7200, 7201, 7202, 7203, 7204, 7205 } }
+  KS.SetAltClick("menu")
+  CALL("/soc demo, fully marked bags", SlashCmdList.SOC, "demo")
+  local kinds, lowered = {}, false
+  for _, id in ipairs(STUB_BAGS[0]) do
+    kinds[KS.GetLevel(id)] = true
+    if KS.GetLevel(id) < (real.items[id] or L.NORMAL) then lowered = true end
+  end
+  CHECK("...every kind shows: Junk, Disenchant, Mail, Locked, Always on me",
+    kinds[L.JUNK] and kinds[L.DISENCHANT] and kinds[L.MAIL] and kinds[L.LOCK] and kinds[L.ONME])
+  CHECK("...and no item's protection is lowered", not lowered)
+  CHECK("...Alt+Click cycles during the tour", KS.GetAltClick() == "cycle")
+  CALL("/soc demo off", SlashCmdList.SOC, "demo off")
+  CHECK("...and your Alt+Click setting is back", KS.GetAltClick() == "menu")
+  KS.SetAltClick("cycle")
+  for id = 7200, 7205 do KS.SetMarkIn(id, "account", nil) end
   STUB_BAGS = savedBags
   RUN_TIMERS()
 end
