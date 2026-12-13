@@ -18,5 +18,7 @@ The README and every addon page show these. Take them on a test character, then 
 | `equipment-sets.png` | `/soc settings`, the Equipment sets rows with a set's dropdown open. Caption: "Items in your equipment sets are Locked automatically." |
 | `bag-addon.png` | The same marks in one bag addon (Baganator or AdiBags). Caption: "Works in Blizzard bags and seven bag addons (Baganator shown)." |
 | `intro.png` | The intro window. Caption: "What Locked protects, shown once on first login." |
+| `mark-menu.png` | The mark menu over the bags (demo tour step 3, `/soc demo menu`). Caption: "Pick any mark from a menu: /soc mark <item>, or set Alt+Click to open it." |
+| `icon-styles.png` | The Mark icon styles window (`/soc demo icons`). Caption: "Game icons or Custodian's own: compare them over items from your bags." |
 
 Save them as PNG at the game's resolution (crop to the area that matters), check every name is hidden, then commit them here and add each with its caption under `## Screenshots` in `docs/listing.md`; also upload them to the CurseForge project's Images tab with the same captions.
