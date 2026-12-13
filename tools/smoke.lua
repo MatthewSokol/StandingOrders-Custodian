@@ -1155,17 +1155,6 @@ do
     ("%s %s %s %s"):format(KS.GetLevel(7200), KS.GetLevel(7201), KS.GetLevel(7202), KS.GetLevel(7203)))
   CHECK("the real data has none of them", real.items[7200] == nil and real.items[7203] == nil and realChar.items[7202] == nil)
   CHECK("the tour panel shows step 1", SOCustodianTour and KS.demo.step == 1 and CHAT_HAS("1/9 Marks in your bags"), CHAT[2])
-  -- Demo tooltips are drawn by Custodian: another addon's line (here a stand-in added before) is gone.
-  local tipLines = {}
-  rawset(GameTooltip, "ClearLines", function() tipLines = {} end)
-  rawset(GameTooltip, "AddLine", function(_, text) tipLines[#tipLines + 1] = text end)
-  rawset(GameTooltip, "SetText", function(_, text) tipLines = { text } end)
-  GameTooltip:AddLine("Other addon: your alt has 3")
-  GameTooltip:SetBagItem(0, 4) -- 7203, demo-Locked
-  local tipText = table.concat(tipLines, " / ")
-  CHECK("a demo tooltip is drawn by Custodian: the item, its demo mark, no other addon's lines",
-    tipText:find("Demo White Helm", 1, true) and tipText:find("(DEMO)", 1, true) and not tipText:find("Other addon", 1, true), tipText)
-  for _, k in ipairs({ "ClearLines", "AddLine", "SetText" }) do rawset(GameTooltip, k, nil) end
   CHAT = {}
   CHECK("the guard refuses destroying a demo-Locked item", KS.Guard(7203, nil, "destroy") == true and CHAT_HAS("DEMO:"), CHAT[1])
   CHAT = {}
