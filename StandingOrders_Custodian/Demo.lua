@@ -138,6 +138,30 @@ end
 KS.DemoMarkers = Markers
 
 ---------------------------------------------------------------------------------------------------
+-- Demo tooltips are drawn here (wow-mod-dev demo.md 4): during the tour a bag item's tooltip is rebuilt from its
+-- icon, name and quality plus its demo mark, after the game and every other addon have filled it, so no other
+-- addon's lines (prices, alt counts, character names) show in a tour screenshot.
+
+function KS.DemoTooltip(tip, bag, slot)
+  if not KS.demo or tip ~= GameTooltip or not (bag and slot) then return end
+  local info = C.GetContainerItemInfo(bag, slot)
+  local id = info and info.itemID
+  if not id then return end
+  local name, _, quality, _, _, _, _, _, _, icon = GetItemInfo(id)
+  local r, g, b = 1, 1, 1
+  if quality and GetItemQualityColor then r, g, b = GetItemQualityColor(quality) end
+  tip:ClearLines()
+  tip:SetText((icon and ("|T%s:16|t "):format(icon) or "") .. (name or ("Item " .. id)), r, g, b) -- pipes:ok (a texture code)
+  local level = KS.GetSlotLevel(bag, slot)
+  if level ~= L.NORMAL then
+    tip:AddLine("Standing Orders: " .. KS.LevelText(level) .. " |cffff8000(DEMO)|r") -- pipes:ok
+  end
+  tip:AddLine("Tour tooltip: other addons' lines come back when the tour ends.", 0.6, 0.6, 0.6, true)
+  tip:Show()
+end
+if GameTooltip and hooksecurefunc then hooksecurefunc(GameTooltip, "SetBagItem", KS.DemoTooltip) end
+
+---------------------------------------------------------------------------------------------------
 -- The guard: while the tour runs, nothing that would lose an item goes ahead (KS.Guard calls this first).
 
 local VERB = { sell = "sold", destroy = "destroyed", disenchant = "disenchanted", trade = "traded", mail = "mailed",
