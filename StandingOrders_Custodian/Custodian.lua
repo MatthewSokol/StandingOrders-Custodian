@@ -143,7 +143,7 @@ KS.Print, KS.Err = Print, Err
 function KS.GetLevel(id)
   if not id then return NORMAL end
   local level = Effective((cdb and cdb.items[id]) or (db and db.items[id]) or NORMAL)
-  local fromSet = setLevelOf[id]
+  local fromSet = not KS.demo and setLevelOf[id] -- your equipment sets are real gear: the tour leaves them out
   return (fromSet and fromSet > level) and fromSet or level
 end
 
@@ -1151,6 +1151,11 @@ function KS.GetBlocker(btn)
   b:SetScript("OnEnter", function(self)
     local bag, slot = ButtonSlot(btn)
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    if KS.demo then -- the tour covers every slot; its tooltips never show an item (DemoBag.lua)
+      GameTooltip:SetText("Standing Orders tour")
+      GameTooltip:AddLine("Nothing is disenchanted during the tour: this click is blocked.", 1, 0.3, 0.3, true)
+      return GameTooltip:Show()
+    end
     if bag and slot then GameTooltip:SetBagItem(bag, slot) end
     GameTooltip:AddLine("Protected by Standing Orders: this click is blocked.", 1, 0.3, 0.3)
     GameTooltip:Show()
@@ -2548,6 +2553,20 @@ local TESTS = {
       refused and "yes" or "NO", refused and "pass" or "fail")
     local routed = KS.Guard and KS.DEMO_ENDS and KS.DEMO_ENDS.MERCHANT_SHOW and KS.DEMO_ENDS.MAIL_SHOW and true or false
     d[#d + 1] = Detail("a vendor or the mailbox ends the tour", routed and "yes" or "NO", routed and "pass" or "fail")
+    -- Demo tooltips are built with SetText and AddLine, never set from an item, so other addons add nothing to them
+    -- (wow-mod-dev 1.24.0). Checked on a hidden tooltip of its own, for every demo item.
+    local tip = KS.demoTipCheck or CreateFrame("GameTooltip", "SOCustodianDemoTipCheck", UIParent, "GameTooltipTemplate")
+    KS.demoTipCheck = tip
+    local held = {}
+    for _, item in ipairs(KS.DEMO_ITEMS or {}) do
+      KS.DemoTooltip(UIParent, item.id, tip)
+      local _, link = tip:GetItem()
+      if link then held[#held + 1] = tostring(item.id) end
+      tip:Hide()
+    end
+    local built = KS.DemoTooltip ~= nil and #(KS.DEMO_ITEMS or {}) > 0
+    d[#d + 1] = Detail("demo tooltips hold no real item", built and (#held == 0 and ("%d checked"):format(#KS.DEMO_ITEMS)
+      or ("items in: " .. table.concat(held, ", "))) or "no demo items", (built and #held == 0) and "pass" or "fail")
     local real = KS.demo == nil and StandingOrdersCustodianDB == db or (KS.demo and KS.demo.realDB ~= db)
     d[#d + 1] = Detail("saved data", KS.demo and "tour running: a copy, the real one kept aside" or "the real one",
       real and "pass" or "fail")

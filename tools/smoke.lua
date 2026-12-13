@@ -1132,50 +1132,84 @@ for k in pairs(UNDEFINED) do undefined[#undefined + 1] = k end
 table.sort(undefined)
 print("info: globals Custodian looked for that the stub doesn't have: " .. table.concat(undefined, ", "))
 
--- The demo tour (Demo.lua): made-up marks in memory only, every item-losing action refused, and a vendor or logging
--- out puts the real data back.
+-- The demo tour (Demo.lua, DemoBag.lua): made-up marks on a demo bag of real game items, in memory only, the same on
+-- every character; every item-losing action refused; tooltips built, never set from an item; a vendor or logging out
+-- puts the real data back.
 do
-  STUB_ITEMDB[7200] = { name = "Demo Gray Rag", quality = 0, sellPrice = 1, classID = 15, subclassID = 0 }
-  STUB_ITEMDB[7201] = { name = "Demo Green Sword", quality = 2, sellPrice = 90, classID = 2, subclassID = 7, bindType = 2, equipLoc = "INVTYPE_WEAPON" }
-  STUB_ITEMDB[7202] = { name = "Demo Cloth", quality = 1, sellPrice = 3, classID = 7, subclassID = 5, isCrafting = true }
-  STUB_ITEMDB[7203] = { name = "Demo White Helm", quality = 1, sellPrice = 9, classID = 4, subclassID = 1, equipLoc = "INVTYPE_HEAD" }
-  STUB_ITEMDB[7204] = { name = "Demo Trinket", quality = 1, sellPrice = 9, classID = 15, subclassID = 0 }
-  STUB_ITEMDB[7205] = { name = "Demo Spare", quality = 1, sellPrice = 9, classID = 15, subclassID = 0 } -- not in the bags: no demo mark
+  STUB_ITEMDB[7203] = { name = "Test Helm", quality = 1, sellPrice = 9, classID = 4, subclassID = 1, equipLoc = "INVTYPE_HEAD" }
   local savedBags = STUB_BAGS
-  STUB_BAGS = { [0] = { 7200, 7201, 7202, 7203, 7204 } } -- only these, so each gets the mark its kind picks
+  STUB_BAGS = { [0] = { 7203 } } -- what you carry plays no part in the tour
+  KS.SetMarkIn(7203, "account", L.LOCK)
+  KS.SetAltClick("menu")
   local real, realChar = StandingOrdersCustodianDB, StandingOrdersCustodianCharDB
+  local realBefore = { a = real.items[1482], b = real.items[15210], c = realChar.items[2589], adv = real.showAdvanced }
+  local tipCalls = {}
+  for _, m in ipairs({ "SetHyperlink", "SetItemByID", "SetBagItem", "SetText" }) do
+    rawset(GameTooltip, m, function() tipCalls[m] = (tipCalls[m] or 0) + 1 end)
+  end
   CHAT = {}
   CALL("/soc demo off before it runs", SlashCmdList.SOC, "demo off")
   CHECK("/soc demo off says the tour isn't running", CHAT_HAS("isn't running"), CHAT[1])
   CHAT = {}
   CALL("/soc demo", SlashCmdList.SOC, "demo")
   CHECK("the tour starts on a copy of the saved data", KS.demo and StandingOrdersCustodianDB ~= real and StandingOrdersCustodianCharDB ~= realChar)
-  CHECK("demo marks: gray Junk, green gear Disenchant, cloth Mail, white gear Locked",
-    KS.GetLevel(7200) == L.JUNK and KS.GetLevel(7201) == L.DISENCHANT and KS.GetLevel(7202) == L.MAIL and KS.GetLevel(7203) == L.LOCK,
-    ("%s %s %s %s"):format(KS.GetLevel(7200), KS.GetLevel(7201), KS.GetLevel(7202), KS.GetLevel(7203)))
-  CHECK("the real data has none of them", real.items[7200] == nil and real.items[7203] == nil and realChar.items[7202] == nil)
-  CHECK("the tour panel shows step 1", SOCustodianTour and KS.demo.step == 1 and CHAT_HAS("1/9 Marks in your bags"), CHAT[2])
+  CHECK("the demo bag's marks: Shadowfang Locked, Hearthstone Always on me, Raider Shortsword Disenchant, Linen Cloth Mail, Ruined Pelt Junk",
+    KS.GetLevel(1482) == L.LOCK and KS.GetLevel(6948) == L.ONME and KS.GetLevel(15210) == L.DISENCHANT
+    and KS.GetLevel(2589) == L.MAIL and KS.GetLevel(4865) == L.JUNK)
+  CHECK("your own marks are put aside during the tour", KS.GetLevel(7203) == L.NORMAL)
+  CHECK("the real data keeps its own marks", real.items[1482] == realBefore.a and real.items[15210] == realBefore.b and realChar.items[2589] == realBefore.c)
+  CHECK("the tour panel shows step 1 beside the demo bag", SOCustodianTour and SOCustodianDemoBag and KS.demo.step == 1
+    and CHAT_HAS("1/9 Marks on items"), CHAT[2])
+  CHECK("Alt+Click cycles during the tour", KS.GetAltClick() == "cycle")
+  local bag = SOCustodianDemoBag
+  CHECK("the demo bag holds the 12 demo items", bag.buttons and #bag.buttons == #KS.DEMO_ITEMS and #KS.DEMO_ITEMS == 12)
+  local pelt
+  for _, b in ipairs(bag.buttons) do if b.id == 4865 then pelt = b end end
+  STUB_ALT = true
+  bag.buttons[1]:GetScript("OnClick")(pelt, "LeftButton")
+  STUB_ALT = false
+  CHECK("Alt+Click on the demo bag moves the mark along the sequence (Junk to Locked)", KS.GetLevel(4865) == L.LOCK, KS.GetLevel(4865))
+  CHECK("...in the tour's copy only", real.items[4865] == nil or real.items[4865] ~= L.LOCK)
+  pelt:GetScript("OnEnter")(pelt)
+  CHECK("a demo bag tooltip is built (SetText), never set from an item", (tipCalls.SetText or 0) > 0 and not tipCalls.SetHyperlink
+    and not tipCalls.SetItemByID and not tipCalls.SetBagItem)
   CHAT = {}
-  CHECK("the guard refuses destroying a demo-Locked item", KS.Guard(7203, nil, "destroy") == true and CHAT_HAS("DEMO:"), CHAT[1])
+  CHECK("the guard refuses destroying a demo-Locked item", KS.Guard(1482, nil, "destroy") == true and CHAT_HAS("DEMO:"), CHAT[1])
   CHAT = {}
-  CHECK("...and selling a Normal one", KS.Guard(7205, nil, "sell") == true and CHAT_HAS("Not during the tour"), CHAT[1])
-  KS.SetLevel(7204, L.LOCK, nil, { quiet = true, scope = "account" })
-  CHECK("a mark changed during the tour lands in the copy", KS.GetLevel(7204) == L.LOCK and real.items[7204] == nil)
+  CHECK("...and selling a Normal one", KS.Guard(858, nil, "sell") == true and CHAT_HAS("Not during the tour"), CHAT[1])
   local before = #STUB_TIMERS
   KS.QueueAutoMark()
   CHECK("auto-marks pause during the tour", #STUB_TIMERS == before)
   CHAT = {}
   for _ = 2, #KS.DEMO_STEPS do CALL("/soc demo next", SlashCmdList.SOC, "demo next") end
   CHECK("every step opens its window", not CHAT_HAS("couldn't open") and CHAT_HAS("9/9 You're set"), CHAT[#CHAT])
+  CALL("/soc demo list (Marked items)", SlashCmdList.SOC, "demo list")
+  CALL("/soc demo list step", KS.DemoCommand, "list")
+  KS.ShowMarkList()
+  rawset(SOCustodianMarks, "IsShown", function() return true end)
+  rawset(SOCustodianMarks.bags, "GetChecked", function() return true end)
+  KS.ResortMarkList() -- opening the window does this in game; rows from before stay put until then
+  local listed, carried = {}, false
+  for _, e in ipairs(SOCustodianMarks.entries or {}) do listed[e.id] = true; if e.id == 7203 then carried = true end end
+  CHECK("Marked items lists the demo bag, not what you carry", listed[1482] and listed[858] and not carried)
+  tipCalls = {}
+  local row = SOCustodianMarks.rows and SOCustodianMarks.rows[1]
+  if row then row:GetScript("OnEnter")(row) end
+  CHECK("a Marked items row's tooltip is built too", row and (tipCalls.SetText or 0) > 0 and not tipCalls.SetHyperlink)
   CALL("/soc demo back", SlashCmdList.SOC, "demo back")
   CHECK("Back goes one step back", KS.demo and KS.demo.step == #KS.DEMO_STEPS - 1)
   CALL("/soc demo tints", SlashCmdList.SOC, "demo tints")
-  CHECK("/soc demo tints: the vendor tints without a vendor", KS.HighlightPlace() == "vendor" and KS.HighlightColor(L.LOCK) ~= nil)
+  CHECK("/soc demo tints: the vendor tints on the demo bag", KS.demo.tint == "vendor" and KS.HighlightColor(L.LOCK, "vendor") ~= nil)
+  CALL("/soc demo mailtints", SlashCmdList.SOC, "demo mailtints")
+  CHECK("/soc demo mailtints: the mailbox tints", KS.demo.tint == "mail")
+  CALL("/soc demo advanced", SlashCmdList.SOC, "demo advanced")
+  CHECK("/soc demo advanced: the advanced options, in the tour's copy", KS.GetShowAdvanced() and real.showAdvanced == realBefore.adv)
   CHAT = {}
   FIRE("MERCHANT_SHOW")
   CHECK("opening a vendor ends the tour and puts the real data back", KS.demo == nil and StandingOrdersCustodianDB == real
     and StandingOrdersCustodianCharDB == realChar and CHAT_HAS("tour ended"), CHAT[1])
-  CHECK("...and the real marks count again", KS.GetLevel(7203) == L.NORMAL and KS.GetLevel(7204) == L.NORMAL)
+  CHECK("...your own marks count again and the demo's are gone", KS.GetLevel(7203) == L.LOCK and KS.GetLevel(1482) == L.NORMAL)
+  CHECK("...and your Alt+Click setting is back", KS.GetAltClick() == "menu")
   FIRE("MERCHANT_CLOSED")
   CALL("/soc demo icons", SlashCmdList.SOC, "demo icons")
   FIRE("PLAYER_LOGOUT")
@@ -1184,26 +1218,12 @@ do
   CALL("/soc demo nonsense", SlashCmdList.SOC, "demo nonsense")
   CHECK("an unknown step says so", CHAT_HAS("Unknown tour step"), CHAT[1])
   CALL("/soc demo shots (dev build)", SlashCmdList.SOC, "demo shots")
-  -- Bags where auto-marks marked everything (Junk and Mail only): the tour still shows every kind, by raising
-  -- protection on marked items, never lowering it. Alt+Click cycles during the tour even with /soc altclick menu.
-  for _, id in ipairs({ 7200, 7204, 7205 }) do KS.SetMarkIn(id, "account", L.JUNK) end
-  for _, id in ipairs({ 7201, 7202, 7203 }) do KS.SetMarkIn(id, "account", L.MAIL) end
-  STUB_BAGS = { [0] = { 7200, 7201, 7202, 7203, 7204, 7205 } }
-  KS.SetAltClick("menu")
-  CALL("/soc demo, fully marked bags", SlashCmdList.SOC, "demo")
-  local kinds, lowered = {}, false
-  for _, id in ipairs(STUB_BAGS[0]) do
-    kinds[KS.GetLevel(id)] = true
-    if KS.GetLevel(id) < (real.items[id] or L.NORMAL) then lowered = true end
-  end
-  CHECK("...every kind shows: Junk, Disenchant, Mail, Locked, Always on me",
-    kinds[L.JUNK] and kinds[L.DISENCHANT] and kinds[L.MAIL] and kinds[L.LOCK] and kinds[L.ONME])
-  CHECK("...and no item's protection is lowered", not lowered)
-  CHECK("...Alt+Click cycles during the tour", KS.GetAltClick() == "cycle")
   CALL("/soc demo off", SlashCmdList.SOC, "demo off")
-  CHECK("...and your Alt+Click setting is back", KS.GetAltClick() == "menu")
+  rawset(SOCustodianMarks, "IsShown", nil)
+  rawset(SOCustodianMarks.bags, "GetChecked", nil)
+  for _, m in ipairs({ "SetHyperlink", "SetItemByID", "SetBagItem", "SetText" }) do rawset(GameTooltip, m, nil) end
   KS.SetAltClick("cycle")
-  for id = 7200, 7205 do KS.SetMarkIn(id, "account", nil) end
+  KS.SetMarkIn(7203, "account", nil)
   STUB_BAGS = savedBags
   RUN_TIMERS()
 end

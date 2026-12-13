@@ -209,7 +209,9 @@ local function Entries(text, withBags)
   for _, c in ipairs(KS.MarkedCopies and KS.MarkedCopies() or {}) do
     add({ key = c.guid, id = c.id, guid = c.guid, link = c.link, soulbound = c.bound, where = c.where })
   end
-  if withBags then
+  if withBags and KS.demo and KS.DEMO_ITEMS then -- the tour lists the demo bag, not what you carry (DemoBag.lua)
+    for _, d in ipairs(KS.DEMO_ITEMS) do add({ key = d.id, id = d.id }) end
+  elseif withBags then
     for bag = 0, NUM_BAG_SLOTS or 4 do
       for slot = 1, (C_Container.GetContainerNumSlots(bag) or 0) do
         local info = C_Container.GetContainerItemInfo(bag, slot)
@@ -344,6 +346,7 @@ local function Row(i)
   r.mark:SetJustifyH("LEFT")
   r:SetScript("OnEnter", function(self)
     if not GameTooltip then return end
+    if KS.demo and KS.DemoTooltip then return KS.DemoTooltip(self, self.id) end -- built, never set from the item (DemoBag.lua)
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:SetHyperlink((self.entry and self.entry.guid and self.entry.link) or ("item:" .. self.id))
     GameTooltip:Show()

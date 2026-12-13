@@ -85,6 +85,18 @@ local win
 -- Item icons from your bags: the first one with each mark, and up to eight of any kind.
 local function BagIcons()
   local byLevel, any, C = {}, {}, C_Container
+  if KS.demo and KS.DEMO_ITEMS then -- the tour shows the demo bag's items, the same on every character (DemoBag.lua)
+    local GetIcon = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
+    for _, d in ipairs(KS.DEMO_ITEMS) do
+      local icon = GetIcon and GetIcon(d.id)
+      local level = KS.GetLevel(d.id)
+      if icon then
+        byLevel[level] = byLevel[level] or icon
+        if #any < 8 then any[#any + 1] = icon end
+      end
+    end
+    return byLevel, any
+  end
   for bag = 0, NUM_BAG_SLOTS or 4 do
     for slot = 1, (C.GetContainerNumSlots(bag) or 0) do
       local info = C.GetContainerItemInfo(bag, slot)
