@@ -1184,7 +1184,10 @@ do
   for _ = 2, #KS.DEMO_STEPS do CALL("/soc demo next", SlashCmdList.SOC, "demo next") end
   CHECK("every step opens its window", not CHAT_HAS("couldn't open") and CHAT_HAS("9/9 You're set"), CHAT[#CHAT])
   CALL("/soc demo list (Marked items)", SlashCmdList.SOC, "demo list")
-  CALL("/soc demo list step", KS.DemoCommand, "list")
+  CHECK("/soc demo list opens the Marked items step, not the step list", KS.demo and KS.DEMO_STEPS[KS.demo.step].key == "list")
+  CHAT = {}
+  CALL("/soc demo steps", SlashCmdList.SOC, "demo steps")
+  CHECK("/soc demo steps lists the steps", CHAT_HAS("Tour steps:"), CHAT[1])
   KS.ShowMarkList()
   rawset(SOCustodianMarks, "IsShown", function() return true end)
   rawset(SOCustodianMarks.bags, "GetChecked", function() return true end)
@@ -1197,7 +1200,7 @@ do
   if row then row:GetScript("OnEnter")(row) end
   CHECK("a Marked items row's tooltip is built too", row and (tipCalls.SetText or 0) > 0 and not tipCalls.SetHyperlink)
   CALL("/soc demo back", SlashCmdList.SOC, "demo back")
-  CHECK("Back goes one step back", KS.demo and KS.demo.step == #KS.DEMO_STEPS - 1)
+  CHECK("Back goes one step back", KS.demo and KS.DEMO_STEPS[KS.demo.step].key == "menu")
   CALL("/soc demo tints", SlashCmdList.SOC, "demo tints")
   CHECK("/soc demo tints: the vendor tints on the demo bag", KS.demo.tint == "vendor" and KS.HighlightColor(L.LOCK, "vendor") ~= nil)
   CALL("/soc demo mailtints", SlashCmdList.SOC, "demo mailtints")

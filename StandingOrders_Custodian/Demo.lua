@@ -162,7 +162,7 @@ local STEPS = {
 }
 KS.DEMO_STEPS = STEPS -- for the smoke test
 
--- Scenarios outside the tour, for screenshots and checks (/soc demo <name>, listed by /soc demo list).
+-- Scenarios outside the tour, for screenshots and checks (/soc demo <name>, listed by /soc demo steps).
 local EXTRA = {
   { key = "mailtints", title = "Mailbox tints", frames = { "SOCustodianDemoBag" }, show = function()
     KS.ShowDemoBag("mail")
@@ -334,13 +334,13 @@ local function ExtraOf(word)
   for _, s in ipairs(EXTRA) do if s.key == word then return s end end
 end
 
--- /soc demo [next|back|off|list|<scenario>]
+-- /soc demo [next|back|off|steps|<scenario>]
 function KS.DemoCommand(rest)
   local word = (rest or ""):lower():match("^%s*(%S*)")
   if word == "off" or word == "end" or word == "stop" then
     if KS.demo then KS.EndDemo("Tour over: your own marks are back. /soc demo replays it.")
     else KS.Print("The tour isn't running. /soc demo starts it.") end
-  elseif word == "list" then
+  elseif word == "steps" then
     local names = {}
     for _, st in ipairs(STEPS) do names[#names + 1] = st.key end
     local extra = {}
@@ -360,7 +360,7 @@ function KS.DemoCommand(rest)
   elseif ExtraOf(word) then
     if Start() then GoExtra(ExtraOf(word)) end
   else
-    KS.Print("Unknown tour step \"%s\". /soc demo list shows them.", word)
+    KS.Print("Unknown tour step \"%s\". /soc demo steps lists them.", word)
   end
 end
 
