@@ -123,7 +123,8 @@ local STEPS = {
   { key = "click", title = "Alt+Click", frames = { "SOCustodianDemoBag" }, show = function()
     KS.ShowDemoBag()
     return { "In your bags, Alt+Click changes a mark. " .. KS.ClickText(),
-      "Try it here on the demo bag: changes during the tour aren't kept. Alt+Shift+Left-click moves a mark between all characters and this character only." }
+      "A new mark goes to all your characters, this one, or just that copy: Default marking in the settings decides. Soulbound items are always marked one copy at a time. Alt+Shift+Left-click moves a mark between all characters and this character only.",
+      "Try it here on the demo bag: changes during the tour aren't kept." }
   end },
   { key = "menu", title = "The mark menu", frames = { "SOCustodianMarkMenu" }, show = function()
     local id = KS.demo.shown[L.LOCK] or KS.demo.shown[L.JUNK] or 6948
