@@ -322,6 +322,7 @@ function KS.EndDemo(why)
   if panel then panel:Hide() end
   CloseWindows()
   SetTint(nil)
+  if KS.RefreshSets then KS.RefreshSets() end -- real sets again (a change on the tour's made-up sets cleared them)
   if KS.RefreshBagIcons then KS.RefreshBagIcons() end
   if KS.RefreshMarkList then pcall(KS.RefreshMarkList) end
   Markers()

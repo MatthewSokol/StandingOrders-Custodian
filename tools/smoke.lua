@@ -1207,6 +1207,10 @@ do
   CHECK("/soc demo mailtints: the mailbox tints", KS.demo.tint == "mail")
   CALL("/soc demo advanced", SlashCmdList.SOC, "demo advanced")
   CHECK("/soc demo advanced: the advanced options, in the tour's copy", KS.GetShowAdvanced() and real.showAdvanced == realBefore.adv)
+  local demoSets = KS.EquipmentSets()
+  CHECK("the tour shows two made-up equipment sets", #demoSets == 2 and demoSets[1].id < 0 and demoSets[2].id < 0)
+  KS.SetSetChoice(-1, L.LOCK)
+  CHECK("...a choice on one goes to the tour's copy and protects nothing", not (real.sets or {})[-1] and not (realChar.sets or {})[-1])
   CHAT = {}
   FIRE("MERCHANT_SHOW")
   CHECK("opening a vendor ends the tour and puts the real data back", KS.demo == nil and StandingOrdersCustodianDB == real

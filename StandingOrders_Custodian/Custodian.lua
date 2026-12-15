@@ -431,6 +431,9 @@ end
 
 -- This character's equipment sets: { { id, name }, ... }, empty when the client has none.
 function KS.EquipmentSets()
+  -- The tour shows two made-up sets (negative ids no real set has), so the settings show the feature on any character;
+  -- their choices go to the tour's in-memory copy, and they protect no items.
+  if KS.demo then return { { id = -1, name = "Tanking" }, { id = -2, name = "Fishing" } } end
   local list, E = {}, C_EquipmentSet
   if not (E and E.GetEquipmentSetIDs and E.GetEquipmentSetInfo) then return list end
   local ok, ids = pcall(E.GetEquipmentSetIDs)
@@ -446,7 +449,7 @@ function KS.RefreshSets()
   wipe(setNameOf)
   local E = C_EquipmentSet
   for _, set in ipairs(KS.EquipmentSets()) do
-    local level = KS.LevelForSet(set.id)
+    local level = set.id > 0 and KS.LevelForSet(set.id) -- the tour's made-up sets (negative ids) protect nothing
     local ok, items = pcall(E.GetItemIDs, set.id)
     local ignored = E.GetIgnoredSlots and select(2, pcall(E.GetIgnoredSlots, set.id))
     for slot, itemID in pairs(level and ok and type(items) == "table" and items or {}) do
