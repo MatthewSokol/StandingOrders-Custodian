@@ -25,7 +25,7 @@ The README and every addon page show these. Take them on a test character, then 
 | `vendor-tints.png` | Vendor tints on the demo bag (`/soc demo tints`). Caption: "At a vendor, red can't be sold and Junk shows blue." |
 | `default-marking.png` | The Default marking setting with its dropdown open (`/soc demo advanced`, cropped from the heading to Chat). Caption: "Mark for all characters, one character, or one copy." |
 | `whats-new.png` | What's new after an update (`/soc whatsnew`). Caption: "After an update, a short list of what's new." |
-| `alt-click.gif` | Alt+Left-click cycling one item's mark on the demo bag (`/soc demo click`). Caption: "Alt+Click an item to change its mark." |
+| `alt-click.gif` | Alt+Left-click cycling one item's mark on the demo bag, its tooltip below (`/soc demo click`, cropped to the bag). Caption: "Alt+Click an item to change its mark." |
 | `marked-items.png` | The Marked items window on the demo bag (`/soc demo list`). Caption: "Every marked item in one window: search it, change a mark for this character or all of them." |
 
 Save them as PNG at the game's resolution (crop to the area that matters), check every name is hidden, then commit them here and add each with its caption under `## Screenshots` in `docs/listing.md`; also upload them to the CurseForge project's Images tab with the same captions.
