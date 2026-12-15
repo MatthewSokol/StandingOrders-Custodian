@@ -1220,7 +1220,15 @@ do
   CHAT = {}
   CALL("/soc demo nonsense", SlashCmdList.SOC, "demo nonsense")
   CHECK("an unknown step says so", CHAT_HAS("Unknown tour step"), CHAT[1])
+  local tipLines = {}
+  local tip = { SetOwner = function() end, ClearAllPoints = function() end, SetPoint = function() end, Show = function() end,
+    SetText = function(_, t) tipLines = { t } end, AddLine = function(_, t) tipLines[#tipLines + 1] = t end }
+  CALL("/soc demo menu (for the tooltip checks)", SlashCmdList.SOC, "demo menu")
+  KS.DemoTooltip(UIParent, 6948, tip)
+  CHECK("a demo tooltip shows (DEMO) outside screenshot mode", table.concat(tipLines, " / "):find("(DEMO)", 1, true), table.concat(tipLines, " / "))
   CALL("/soc demo shots (dev build)", SlashCmdList.SOC, "demo shots")
+  KS.DemoTooltip(UIParent, 6948, tip)
+  CHECK("...and not in screenshot mode", KS.demo.shots and #tipLines >= 2 and not table.concat(tipLines, " / "):find("DEMO", 1, true), table.concat(tipLines, " / "))
   CALL("/soc demo off", SlashCmdList.SOC, "demo off")
   rawset(SOCustodianMarks, "IsShown", nil)
   rawset(SOCustodianMarks.bags, "GetChecked", nil)

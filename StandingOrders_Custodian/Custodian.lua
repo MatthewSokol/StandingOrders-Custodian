@@ -2208,7 +2208,7 @@ function KS.HookTooltip()
     local from = (setName and setLevel == level) and (" |cff9d9d9d(equipment set \"" .. setName .. "\")|r") or ScopeText(KS.GetItemScope(data.id))
     local copyLevel = KS.TooltipCopyLevel and KS.TooltipCopyLevel(data) -- this copy's (Copies.lua)
     if copyLevel then level, from = copyLevel, " |cff9d9d9d(this copy)|r" end
-    if level ~= NORMAL then tip:AddLine("Standing Orders: " .. LevelText(level) .. from .. (KS.demo and " |cffff8000(DEMO)|r" or "")) end -- pipes:ok
+    if level ~= NORMAL then tip:AddLine("Standing Orders: " .. LevelText(level) .. from .. (KS.DemoMarkerShown and KS.DemoMarkerShown() and " |cffff8000(DEMO)|r" or "")) end -- pipes:ok
   end)
 end
 

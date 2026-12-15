@@ -51,14 +51,18 @@ end
 function KS.DemoTooltip(owner, id, tip)
   tip = tip or GameTooltip
   if not (tip and id) then return end
-  tip:SetOwner(owner, "ANCHOR_RIGHT")
+  -- Below the demo bag, so it never covers the bag's title or the tour panel beside it.
+  tip:SetOwner(owner, "ANCHOR_NONE")
+  tip:ClearAllPoints()
+  tip:SetPoint("TOPLEFT", SOCustodianDemoBag or owner, "BOTTOMLEFT", 0, -4)
   local name, r, g, b = KS.DemoItemName(id)
   tip:SetText(name, r, g, b)
   local level = KS.GetLevel(id)
   if level ~= L.NORMAL then
-    tip:AddLine("Standing Orders: " .. KS.LevelText(level) .. " |cffff8000(DEMO)|r") -- pipes:ok
+    -- Screenshot mode (/soc demo shots) hides the marker here too, and the note with it.
+    tip:AddLine("Standing Orders: " .. KS.LevelText(level) .. (KS.DemoMarkerShown() and " |cffff8000(DEMO)|r" or "")) -- pipes:ok
   end
-  tip:AddLine("A demo item: tour tooltips show only this.", 0.6, 0.6, 0.6, true)
+  if KS.DemoMarkerShown() then tip:AddLine("A demo item: tour tooltips show only this.", 0.6, 0.6, 0.6, true) end
   tip:Show()
 end
 
