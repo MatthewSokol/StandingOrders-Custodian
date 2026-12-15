@@ -15,13 +15,13 @@ The README and every addon page show these. Take them on a test character, then 
 | `disenchant-blocker.png` | Disenchant targeting up: Locked slots covered in red, the cursor over one. Caption: "Disenchant, Prospect and Mill can't touch a Locked item." |
 | `guard.png` | The red error after trying to sell a Locked item, with the item back in your bags. Caption: "Sold by mistake? It's bought straight back." |
 | `settings.png` | `/soc settings` scrolled to show the auto-mark switches and the mark icon controls with the sample button. Caption: "Choose what's marked for you and how the icons look." |
-| `equipment-sets.png` | `/soc settings`, the Equipment sets rows with a set's dropdown open. Caption: "Items in your equipment sets are Locked automatically." |
+| `equipment-sets.png` | The Equipment sets section with the tour's made-up sets, Tanking's dropdown open (`/soc demo advanced`, scrolled down). Caption: "Items in your equipment sets are Locked automatically." |
 | `bag-addon.png` | The same marks in one bag addon (Baganator or AdiBags). Caption: "Works in Blizzard bags and seven bag addons (Baganator shown)." |
 | `intro.png` | The intro window. Caption: "What Locked protects, shown once on first login." |
 | `mark-menu.png` | The mark menu on its own (demo tour step 3, `/soc demo menu`). Caption: "Pick any mark from a menu: /soc mark <item>, or set Alt+Click to open it." |
 | `icon-styles.png` | The Mark icon styles window (`/soc demo icons`). Caption: "Game icons or Custodian's own: compare them over items from your bags." |
 | `demo-tour.png` | The demo tour, step 1 (`/soc demo`). Caption: "New here? Type /soc demo for a two-minute tour of every feature." |
-| `demo-bag-tooltip.png` | The tour's demo bag with a marked item's tooltip (`/soc demo marks`). Caption: "Each mark has an icon, and the tooltip says which." |
+| `demo-bag-tooltip.png` | The demo bag with Shadowfang's tooltip below it (`/soc demo marks`, hover Shadowfang). Caption: "Each mark has an icon, and the tooltip says which." |
 | `vendor-tints.png` | Vendor tints on the demo bag (`/soc demo tints`). Caption: "At a vendor, red can't be sold and Junk shows blue." |
 | `default-marking.png` | The Default marking setting with its dropdown open (`/soc demo advanced`, cropped from the heading to Chat). Caption: "Mark for all characters, one character, or one copy." |
 | `whats-new.png` | What's new after an update (`/soc whatsnew`). Caption: "After an update, a short list of what's new." |
