@@ -9,7 +9,7 @@
 ## IconTexture: Interface\AddOns\StandingOrders_Custodian\Icon
 ## Category: Inventory
 ## Group: StandingOrders
-## X-Website: https://github.com/MatthewSokol/StandingOrders-Custodian
+## X-Website: https://www.curseforge.com/projects/1806484
 ## X-License: MIT
 ## X-Curse-Project-ID: 1806484
 

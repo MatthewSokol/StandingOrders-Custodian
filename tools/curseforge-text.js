@@ -23,8 +23,9 @@ if (tag) {
   text = fs.readFileSync(path.join(root, "README.md"), "utf8");
 }
 text = text.replace(/^<img [^>]*>\r?\n\r?\n/m, "");
-// Screenshots: CurseForge can't see the repo, so images load from GitHub (the repo is public; they show once on main).
-text = text.replace(/\]\(docs\/screenshots\//g, "](https://raw.githubusercontent.com/MatthewSokol/StandingOrders-Custodian/main/docs/screenshots/");
+// Screenshots: the CurseForge page shows them from its Images tab, so the description drops the README's section
+// (a GitHub image URL would carry the account name).
+text = text.replace(/^## Screenshots\r?\n[\s\S]*?(?=^## )/m, "");
 text = text.replace(/ \[docs\/bag-addons\.md\]\(docs\/bag-addons\.md\) has the details and the plan\./, "");
 text = text.replace(/ See \[docs\/specific-item-instances\.md\]\(docs\/specific-item-instances\.md\) for what it would take\./,
   " It's planned for a later version.");

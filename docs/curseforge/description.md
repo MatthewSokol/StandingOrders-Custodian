@@ -28,40 +28,6 @@ Other addons use its API through the `StandingOrdersCustodian` global (see below
 
 To start for real, **Alt+Click** an item in your bags to mark it, or open `/soc settings`. After an update, a small window shows what's new once (`/soc whatsnew` shows it again).
 
-## Screenshots
-
-![New here? Type /soc demo for a two-minute tour of every feature.](https://raw.githubusercontent.com/MatthewSokol/StandingOrders-Custodian/main/docs/screenshots/demo-tour.png)
-
-*New here? Type /soc demo for a two-minute tour of every feature.*
-
-![Alt+Click an item to change its mark.](https://raw.githubusercontent.com/MatthewSokol/StandingOrders-Custodian/main/docs/screenshots/alt-click.gif)
-
-*Alt+Click an item to change its mark.*
-
-![Each mark has an icon, and the tooltip says which.](https://raw.githubusercontent.com/MatthewSokol/StandingOrders-Custodian/main/docs/screenshots/demo-bag-tooltip.png)
-
-*Each mark has an icon, and the tooltip says which.*
-
-![Pick any mark from a menu: /soc mark <item>, or set Alt+Click to open it.](https://raw.githubusercontent.com/MatthewSokol/StandingOrders-Custodian/main/docs/screenshots/mark-menu.png)
-
-*Pick any mark from a menu: /soc mark <item>, or set Alt+Click to open it.*
-
-![Every marked item in one window: search it, change a mark for this character or all of them.](https://raw.githubusercontent.com/MatthewSokol/StandingOrders-Custodian/main/docs/screenshots/marked-items.png)
-
-*Every marked item in one window: search it, change a mark for this character or all of them.*
-
-![At a vendor, red can't be sold and Junk shows blue.](https://raw.githubusercontent.com/MatthewSokol/StandingOrders-Custodian/main/docs/screenshots/vendor-tints.png)
-
-*At a vendor, red can't be sold and Junk shows blue.*
-
-![Sold by mistake? It's bought straight back.](https://raw.githubusercontent.com/MatthewSokol/StandingOrders-Custodian/main/docs/screenshots/guard.png)
-
-*Sold by mistake? It's bought straight back.*
-
-![Disenchant, Prospect and Mill can't touch a Locked item.](https://raw.githubusercontent.com/MatthewSokol/StandingOrders-Custodian/main/docs/screenshots/disenchant-blocker.png)
-
-*Disenchant, Prospect and Mill can't touch a Locked item.*
-
 ## Item levels
 
 A mark applies to all your characters, to one character only, or to one copy of an item (that exact item, wherever it goes):
