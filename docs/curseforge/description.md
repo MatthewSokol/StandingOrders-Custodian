@@ -203,4 +203,11 @@ In the Beta version. To get Betas in the CurseForge app, right-click the addon a
 - **Vendor and mailbox tints:** at a vendor, items that can't be sold (Locked, Always on me, Disenchant) are tinted red in your bags and Junk blue; at the mailbox, items that can't be mailed (Locked, Always on me) are red and Mail blue. A tint only: clicks work as usual. `/soc highlight off` (or the switch under Mark icons in the advanced options) turns it off.
 - **Disenchant mark:** a second kind of junk, for gear you mean to disenchant. A Disenchant item is never sold (if you sell one by mistake it's bought straight back, and Standing Orders: Vendor never sells it), but disenchanting, trading and mailing it are fine. Mark it with `/soc disenchant <item>` (or `/soc de`), the mark menu, the Marked items window or your Alt+Click sequence; it's offered once **Show advanced options** is ticked. Its icon is the Disenchant spell's, or a teal sparkle badge in the Addon icons style.
 
+### In development
+
+Done, not released yet.
+
+- **Demo tour:** `/soc demo` walks you through every feature in two minutes, with made-up marks on a demo bag of real game items (the same on every character; your own marks are put aside until it ends) and Custodian's real windows, one step at a time (Back, Next, End tour on a small panel). Nothing you do in it is kept, nothing can be sold, destroyed, disenchanted or mailed while it runs, every Custodian window says DEMO, and opening a vendor or the mailbox ends it.
+- **What's new:** after an update, a small window shows once what's new since the version you last saw, with **Take the tour**; `/soc whatsnew` shows it again. A new install gets the intro, which now has **Take the tour** too.
+
 <!-- feature-status:end -->
