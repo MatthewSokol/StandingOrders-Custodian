@@ -76,8 +76,8 @@ function KS.DemoGuard(id, link, action, level, quiet)
   link = link or (id and Link(id)) or "That item"
   local msg
   if level >= L.CONFIRM or (level == L.DISENCHANT and action == "sell") then
-    msg = ("DEMO: %s is %s, so Custodian stops this. Nothing is %s during the tour."):format(link, KS.NAMES[level],
-      VERB[action] or "lost")
+    msg = ((KS.DemoMarkerShown() and "DEMO: " or "") .. "%s is %s, so Custodian stops this. Nothing is %s during the tour.")
+      :format(link, KS.NAMES[level], VERB[action] or "lost") -- screenshot mode drops the marker
   else
     msg = "Not during the tour: end it first (/soc demo off)."
   end

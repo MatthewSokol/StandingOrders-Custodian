@@ -1233,6 +1233,15 @@ do
   CALL("/soc demo shots (dev build)", SlashCmdList.SOC, "demo shots")
   KS.DemoTooltip(UIParent, 6948, tip)
   CHECK("...and not in screenshot mode", KS.demo.shots and #tipLines >= 2 and not table.concat(tipLines, " / "):find("DEMO", 1, true), table.concat(tipLines, " / "))
+  CALL("/soc demo guards (screenshot mode on)", SlashCmdList.SOC, "demo guards")
+  KS.DemoTooltip(UIParent, 6948, tip)
+  CHECK("the guards step's tooltip says the click is blocked", table.concat(tipLines, " / "):find("this click is blocked", 1, true), table.concat(tipLines, " / "))
+  local errs = {}
+  local realAdd = UIErrorsFrame.AddMessage
+  rawset(UIErrorsFrame, "AddMessage", function(_, m) errs[#errs + 1] = m end)
+  KS.DemoGuard(6948, "[Hearthstone]", "disenchant")
+  rawset(UIErrorsFrame, "AddMessage", realAdd)
+  CHECK("...and its red error has no DEMO marker in screenshot mode", errs[1] and errs[1]:find("is Always on me", 1, true) and not errs[1]:find("DEMO", 1, true), errs[1])
   CALL("/soc demo off", SlashCmdList.SOC, "demo off")
   rawset(SOCustodianMarks, "IsShown", nil)
   rawset(SOCustodianMarks.bags, "GetChecked", nil)

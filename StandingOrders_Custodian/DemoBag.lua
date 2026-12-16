@@ -62,6 +62,9 @@ function KS.DemoTooltip(owner, id, tip)
     -- Screenshot mode (/soc demo shots) hides the marker here too, and the note with it.
     tip:AddLine("Standing Orders: " .. KS.LevelText(level) .. (KS.DemoMarkerShown() and " |cffff8000(DEMO)|r" or "")) -- pipes:ok
   end
+  if KS.demo and KS.demo.cover and level >= L.CONFIRM then -- the guards step: Disenchant ready, this slot covered
+    tip:AddLine("Protected by Standing Orders: this click is blocked.", 1, 0.3, 0.3)
+  end
   if KS.DemoMarkerShown() then tip:AddLine("A demo item: tour tooltips show only this.", 0.6, 0.6, 0.6, true) end
   tip:Show()
 end
