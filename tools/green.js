@@ -93,12 +93,14 @@ for (const script of ["smoke.lua", "smoke-fresh.lua"]) {
 const accounts = wtfArg ? path.dirname(wtfArg) : DEFAULT_ACCOUNTS;
 // Name parts that are also ordinary words in this project (a surname can be the game's name).
 const IGNORE = new Set(["forever"]);
+// The public author name the user chose (2026-12-16): also their WoW account folder name, and fine to publish.
+const PUBLIC = new Set(["viperxpyro"]);
 const names = new Set();
 if (fs.existsSync(accounts)) {
   for (const acct of fs.readdirSync(accounts)) {
     const ap = path.join(accounts, acct);
     if (!fs.statSync(ap).isDirectory() || acct === "SavedVariables") continue;
-    names.add(acct);
+    if (!PUBLIC.has(acct.toLowerCase())) names.add(acct);
     for (const realm of fs.readdirSync(ap)) {
       const rp = path.join(ap, realm);
       if (!fs.statSync(rp).isDirectory() || realm === "SavedVariables") continue;
