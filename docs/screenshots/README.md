@@ -11,10 +11,10 @@ The README and every addon page show these. Take them on a test character, then 
 
 | File | Shows |
 |---|---|
-| `bags-levels.png` | Default bags with one item at each level (Junk coin, Mail letter, Locked key, Always on me diamond) and the tooltip of a Locked item showing its Custodian line. Caption: "Mark items with Alt+Click; an icon shows each level (Junk coin, Mail letter, Locked key, Always on me diamond)." |
+| `bags-levels.png` | Default bags with a Junk, a Locked and a Mail item (coin, key and letter icons). Caption: "Mark items with Alt+Click; an icon shows each mark (Junk coin, Locked key, Mail letter)." |
 | `disenchant-blocker.png` | Disenchant targeting up: Locked slots covered in red, the cursor over one. Caption: "Disenchant, Prospect and Mill can't touch a Locked item." |
 | `guard.png` | The red error after trying to sell a Locked item, with the item back in your bags. Caption: "Sold by mistake? It's bought straight back." |
-| `settings.png` | `/soc settings` scrolled to show the auto-mark switches and the mark icon controls with the sample button. Caption: "Choose what's marked for you and how the icons look." |
+| `settings.png` | `/soc settings` on the simple page (Alt+Click, Gray items become Junk, Show advanced options). Caption: "Simple options first: how Alt+Click works and whether gray items become Junk. Show advanced options for the rest." |
 | `equipment-sets.png` | The Equipment sets section with the tour's made-up sets, Tanking's dropdown open (`/soc demo advanced`, scrolled down). Caption: "Items in your equipment sets are protected automatically: Locked by default, or pick a level for each set." |
 | `bag-addon.png` | The same marks in one bag addon (Baganator or AdiBags). Caption: "Works in Blizzard bags and seven bag addons (Baganator shown)." |
 | `intro.png` | The intro window. Caption: "What Locked protects, shown once on first login." |

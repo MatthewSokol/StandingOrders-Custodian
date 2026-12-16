@@ -9,7 +9,7 @@ Part of **Standing Orders**, a set of addons that deal with the items you've alr
 | Addon | Command | Does |
 |---|---|---|
 | **Standing Orders: Custodian** (this one) | `/soc` | Marks items Junk, Mail, Locked or Always on me, and guards the protected ones |
-| [Standing Orders: Vendor](https://www.curseforge.com/wow/addons/standing-orders-vendor) (**coming soon**) | `/sov` | Sells your junk at any vendor in one click, skipping what Custodian protects |
+| [Standing Orders: Vendor](https://www.curseforge.com/wow/addons/standing-orders-vendor) | `/sov` | Sells your junk at any vendor in one click, skipping what Custodian protects |
 | [Standing Orders: Mail](https://www.curseforge.com/wow/addons/standing-orders-mail) (**coming soon**) | `/som` | Mails items marked Mail to your bank alt in one click |
 
 Custodian's marks and guards work today on their own; Junk and Mail marks are what Vendor and Mail will act on when they're out.
@@ -77,7 +77,7 @@ A mark applies to all your characters, to one character only, or to one copy of 
 
 | Level | Icon | What happens |
 |---|---|---|
-| Junk | coin | Safe to lose. Standing Orders: Vendor (coming soon) will sell these when a vendor opens |
+| Junk | coin | Safe to lose. Standing Orders: Vendor sells these when a vendor opens |
 | Disenchant | sparkle (the Disenchant spell's icon) | To disenchant. Never sold: if you sell one by mistake it's bought straight back, and Standing Orders: Vendor never sells it. Disenchanting, trading and mailing it are fine. An advanced mark: offered once **Show advanced options** is ticked |
 | Mail | letter | To send to your bank character. Standing Orders: Mail (coming soon) will mail these |
 | Normal | none | The default |

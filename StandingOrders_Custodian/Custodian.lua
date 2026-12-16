@@ -2262,7 +2262,7 @@ local INTRO_LINES = {
   { "Marks are for all your characters. Alt+Shift+Left-click an item to keep its mark on this character only (or back again); /soc scope char makes that the default.", 0, 4 },
   { "", 0, 6 }, -- how Alt+Click works now (UI.FullLines)
   -- The marks' lines are made when shown (UI.FullLines), so their icons follow the icon style.
-  { function() return LevelLine(JUNK, "happy to lose (Standing Orders: Vendor, coming soon, will sell them at any vendor)") end, 10, 4 },
+  { function() return LevelLine(JUNK, "happy to lose (Standing Orders: Vendor sells them at any vendor)") end, 10, 4 },
   { function() return LevelLine(KS.LEVELS.DISENCHANT, "to disenchant: never sold (bought straight back), but free to disenchant, trade and mail") end, 10, 3 },
   { function() return LevelLine(MAIL, "to send to your bank character (Standing Orders: Mail, coming soon, will mail them)") end, 10, 3 },
   { function() return LevelLine(LOCK, "protected: never sold, disenchanted, destroyed, traded or mailed by accident") end, 10, 3 },
