@@ -12,7 +12,7 @@ The README and every addon page show these. Take them on a test character, then 
 | File | Shows |
 |---|---|
 | `bags-levels.png` | Default bags with a Junk, a Locked and a Mail item (coin, key and letter icons). Caption: "Mark items with Alt+Click; an icon shows each mark (Junk coin, Locked key, Mail letter)." |
-| `disenchant-blocker.png` | Disenchant targeting up: Locked slots covered in red, the cursor over one. Caption: "Disenchant, Prospect and Mill can't touch a Locked item." |
+| `disenchant-blocker.png` | The demo bag with Disenchant ready: Locked slots covered in red, Shadowfang's tooltip says the click is blocked (`/soc demo guards`, hover Shadowfang). Caption: "Disenchant, Prospect and Mill can't touch a Locked item." |
 | `guard.png` | The red error after trying to sell a Locked item, with the item back in your bags. Caption: "Sold by mistake? It's bought straight back." |
 | `settings.png` | `/soc settings` on the simple page (Alt+Click, Gray items become Junk, Show advanced options). Caption: "Simple options first: how Alt+Click works and whether gray items become Junk. Show advanced options for the rest." |
 | `equipment-sets.png` | The Equipment sets section with the tour's made-up sets, Tanking's dropdown open (`/soc demo advanced`, scrolled down). Caption: "Items in your equipment sets are protected automatically: Locked by default, or pick a level for each set." |
