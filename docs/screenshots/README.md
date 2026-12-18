@@ -23,7 +23,7 @@ The README and every addon page show these. Take them on a test character, then 
 | `demo-tour.png` | The demo tour, step 1 (`/soc demo`). Caption: "New here? Type /soc demo for a two-minute tour of every feature." |
 | `demo-bag-tooltip.png` | The demo bag with Shadowfang's tooltip below it (`/soc demo marks`, hover Shadowfang). Caption: "Each mark has an icon, and the tooltip says which." |
 | `vendor-tints.png` | Vendor tints on the demo bag (`/soc demo tints`). Caption: "At a vendor, red can't be sold and Junk shows blue." |
-| `default-marking.png` | The Default marking setting with its dropdown open (`/soc demo advanced`, cropped from the heading to Chat). Caption: "Mark for all characters, one character, or one copy." |
+| `default-marking.png` | The Default marking setting with its dropdown open (`/soc demo advanced`, cropped from the heading to the open dropdown's bottom, Chat left out). Caption: "Mark for all characters, one character, or one copy." |
 | `whats-new.png` | What's new after an update (`/soc whatsnew`). Caption: "After an update, a short list of what's new." |
 | `alt-click.gif` | Alt+Left-click cycling one item's mark on the demo bag, its tooltip below (`/soc demo click`, cropped to the bag). Caption: "Alt+Click an item to change its mark." |
 | `marked-items.png` | The Marked items window on the demo bag (`/soc demo list`). Caption: "Every marked item in one window: search it, change a mark for this character or all of them." |
