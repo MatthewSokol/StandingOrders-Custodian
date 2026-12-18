@@ -15,7 +15,7 @@ The README and every addon page show these. Take them on a test character, then 
 | `disenchant-blocker.png` | The demo bag with Disenchant ready: Locked slots covered in red, Shadowfang's tooltip says the click is blocked (`/soc demo guards`, hover Shadowfang). Caption: "Disenchant, Prospect and Mill can't touch a Locked item." |
 | `guard.png` | The red error after trying to sell a Locked item, with the item back in your bags. Caption: "Sold by mistake? It's bought straight back." |
 | `settings.png` | `/soc settings` on the simple page (Alt+Click, Gray items become Junk, Show advanced options). Caption: "Simple options first: how Alt+Click works and whether gray items become Junk. Show advanced options for the rest." |
-| `equipment-sets.png` | The Equipment sets section with the tour's made-up sets, Tanking's dropdown open (`/soc demo advanced`, scrolled down). Caption: "Items in your equipment sets are protected automatically: Locked by default, or pick a level for each set." |
+| `equipment-sets.png` | The Equipment sets section with the tour's made-up sets, Tanking's dropdown open (`/soc demo advanced`, scrolled down). Caption: "Items in your equipment sets are protected automatically: pick a level for all sets, or for each one." |
 | `bag-addon.png` | The same marks in one bag addon (Baganator or AdiBags). Caption: "Works in Blizzard bags and seven bag addons (Baganator shown)." |
 | `intro.png` | The intro window. Caption: "What Locked protects, shown once on first login." |
 | `mark-menu.png` | The mark menu on its own (demo tour step 3, `/soc demo menu`). Caption: "Pick any mark from a menu: /soc mark <item>, or set Alt+Click to open it." |

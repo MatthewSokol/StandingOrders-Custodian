@@ -37,7 +37,7 @@ README.md
 - docs/screenshots/disenchant-blocker.png | Disenchant, Prospect and Mill can't touch a Locked item.
 - docs/screenshots/default-marking.png | Mark for all characters, one character, or one copy.
 - docs/screenshots/settings.png | Simple options first: how Alt+Click works and whether gray items become Junk. Show advanced options for the rest.
-- docs/screenshots/equipment-sets.png | Items in your equipment sets are protected automatically: Locked by default, or pick a level for each set.
+- docs/screenshots/equipment-sets.png | Items in your equipment sets are protected automatically: pick a level for all sets, or for each one.
 - docs/screenshots/icon-styles.png | Game icons or Custodian's own: compare them over items from your bags.
 - docs/screenshots/bag-addon.png | Works in Blizzard bags and seven bag addons (Baganator shown).
 - docs/screenshots/bags-levels.png | Mark items with Alt+Click; an icon shows each mark (Junk coin, Locked key, Mail letter).
