@@ -30,7 +30,7 @@ Every change made to this project's CurseForge pages through the browser: the pl
   - 11.3.1 replace the description with the approved text (25,550 characters; shown as a diff against the live text)
 - **Approved:** No Proceed click for this section; every row was approved in chat on 2026-12-19: "Ok all are approved, run them all then give me the validation page".
 - **Backup:** `docs/curseforge-backup/2026-12-19/`: the live description, gallery (images, titles, captions, featured), relations and general settings as read at 19:46 UTC, before any change.
-- **Done (20:35 UTC):** signed in and on project 1806484 checked first; then:
+- **Done (2026-12-19, after the backup above; finished by 20:10 UTC):** signed in and on project 1806484 checked first; then:
   - 11.1.1-11.1.8 deleted 8
   - 11.2.1-11.2.14 uploaded 14; titles, captions, featured (13 only) read back. CurseForge stores the Mark menu caption <item> as &lt;item&gt;
   - 11.3.1 description (c2dbe23, Mail released) saved; words match after reload except CurseForge dropped the code block's lua language tag
