@@ -6,6 +6,8 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-19
+
 ### Added
 
 - **Demo tour:** `/soc demo` walks you through every feature in two minutes, with made-up marks on a demo bag of real game items (the same on every character; your own marks are put aside until it ends) and Custodian's real windows, one step at a time (Back, Next, End tour on a small panel). Nothing you do in it is kept, nothing can be sold, destroyed, disenchanted or mailed while it runs, every Custodian window says DEMO, and opening a vendor or the mailbox ends it.
@@ -18,6 +20,14 @@ gets its own version, and a release publishes one of them.
 ### Fixed
 
 - **`/soc list print` fits in chat:** a heading per mark with its count, then its items 8 to a line, at most 24 per mark (the Marked items window, `/soc list`, has them all). Items the game hadn't loaded showed as "item:12345"; the list now waits a moment for their names.
+
+### Known issues
+
+Released without the usual in-game play-through, so these weren't checked in game for this version (report anything odd on the project page):
+
+- The demo tour end to end, a vendor ending it, and the What's new window after an upgrade.
+- First login on a fresh install (the intro), and an upgrade keeping your marks and your chat logging choice.
+- Disenchant marks (menu, list, `/soc disenchant`, the sell guard), per-copy marks on soulbound items, Default marking and This copy only, and a sold Locked copy being bought back.
 
 ## [1.2.0] - 2026-12-07
 
