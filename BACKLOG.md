@@ -4,6 +4,8 @@ Work to pick from. One line per item: `- [ ] **Title:** what and why (source; le
 
 ## Inbox
 
+- [ ] **Intro: Standing Orders: Mail is out:** the intro's details still say "(Standing Orders: Mail, coming soon, will mail them)" (`Custodian.lua` ~2267); Mail 1.0.0 is a Release. Present tense, like the README (found 2026-12-19 on the CurseForge plan; level: patch)
+
 ## Next
 
 **1.2.0 (user's pick 2026-11-23): the Disenchant tier and per-copy marks.** Built in this order, one PR each:
