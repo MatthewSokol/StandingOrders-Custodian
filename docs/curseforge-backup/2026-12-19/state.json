@@ -1,0 +1,70 @@
+{
+  "project": 1806484,
+  "readAt": "2026-12-19T19:46:17.650Z",
+  "source": "author pages (read only): description editor, media gallery, relations, general settings",
+  "gallery": [
+    {
+      "title": "Item Levels",
+      "caption": "Mark items with Alt+Click; an icon shows each one (Junk coin, Locked key, Mail letter).",
+      "featured": true,
+      "file": "gallery/bags-levels-png.png",
+      "url": "https://media.forgecdn.net/attachments/2264/449/bags-levels-png.png"
+    },
+    {
+      "title": "Sell Guard",
+      "caption": "Sold by mistake? It's bought straight back.",
+      "featured": false,
+      "file": "gallery/guard-png.png",
+      "url": "https://media.forgecdn.net/attachments/2264/452/guard-png.png"
+    },
+    {
+      "title": "Disenchant blocker",
+      "caption": "Disenchant can't touch a Locked item.",
+      "featured": false,
+      "file": "gallery/disenchant-blocker-png.png",
+      "url": "https://media.forgecdn.net/attachments/2264/450/disenchant-blocker-png.png"
+    },
+    {
+      "title": "Marked Items",
+      "caption": "Every mark in one window: this character, all characters, and the mark that counts.",
+      "featured": false,
+      "file": "gallery/marked-items-png.png",
+      "url": "https://media.forgecdn.net/attachments/2264/446/marked-items-png.png"
+    },
+    {
+      "title": "Settings",
+      "caption": "Simple options up front; Show advanced options for the rest.",
+      "featured": false,
+      "file": "gallery/settings-png.png",
+      "url": "https://media.forgecdn.net/attachments/2264/447/settings-png.png"
+    },
+    {
+      "title": "Equipment Sets",
+      "caption": "Items in your equipment sets are Locked automatically.",
+      "featured": false,
+      "file": "gallery/equipment-sets-png.png",
+      "url": "https://media.forgecdn.net/attachments/2264/451/equipment-sets-png.png"
+    },
+    {
+      "title": "Bag Addons",
+      "caption": "Works in Blizzard bags and seven bag addons (Baganator shown).",
+      "featured": false,
+      "file": "gallery/bag-addon-png.png",
+      "url": "https://media.forgecdn.net/attachments/2264/448/bag-addon-png.png"
+    },
+    {
+      "title": "Intro",
+      "caption": "A short intro on first login, with Show details for the rest.",
+      "featured": false,
+      "file": "gallery/intro-png.png",
+      "url": "https://media.forgecdn.net/attachments/2264/453/intro-png.png"
+    }
+  ],
+  "relations": [],
+  "general": {
+    "name": "Standing Orders: Custodian",
+    "slug": "standing-orders-custodian",
+    "summary": "Mark items Junk, Mail or Locked so they're never sold, disenchanted, destroyed, traded or mailed by accident. Auto-marks your junk.",
+    "mainCategory": "Bags & Inventory"
+  }
+}
