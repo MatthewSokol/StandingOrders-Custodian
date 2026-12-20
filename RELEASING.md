@@ -80,81 +80,81 @@ problems); finished sections start closed, and a section with an open problem or
 <details open>
 <summary><b>2.2.1 The Disenchant mark: kept from vendors, free to disenchant</b> (#52) · open · 0 / 1</summary>
 
-- [ ] 2.2.1.1 [backlog] `TESTING.md` 5.50: Disenchant in the menu and list, /soc disenchant, the sell guard and buyback, disenchanting allowed, the badge
+- [ ] 2.2.1.1 [backlog] [P3] `TESTING.md` 5.50: Disenchant in the menu and list, /soc disenchant, the sell guard and buyback, disenchanting allowed, the badge
 
 </details>
 
 <details open>
 <summary><b>2.2.2 Chat logging levels: off, basic, verbose</b> (#54) · open · 0 / 1</summary>
 
-- [ ] 2.2.2.1 [backlog] `TESTING.md` 5.40: /soc log off, basic and verbose, the settings dropdown, /soc chat and /soc debug as aliases, the default by build
+- [ ] 2.2.2.1 [backlog] [P3] `TESTING.md` 5.40: /soc log off, basic and verbose, the settings dropdown, /soc chat and /soc debug as aliases, the default by build
 
 </details>
 
 <details open>
 <summary><b>2.2.3 Vendor and mailbox tints</b> (#55) · open · 0 / 1</summary>
 
-- [ ] 2.2.3.1 [backlog] `TESTING.md` 5.51: red and blue tints at a vendor and at the mailbox, clicks still work, the tint follows mark changes, /soc highlight off and on
+- [ ] 2.2.3.1 [backlog] [P3] `TESTING.md` 5.51: red and blue tints at a vendor and at the mailbox, clicks still work, the tint follows mark changes, /soc highlight off and on
 
 </details>
 
 <details open>
 <summary><b>2.2.4 Per-copy marks: soulbound items, Default marking, clean-up</b> (#56) · open · 0 / 3</summary>
 
-- [ ] 2.2.4.1 [backlog] `TESTING.md` 5.52: soulbound copies drop Mail, Junk and Disenchant, Alt+Click marks the copy, a later mark stays, a relog keeps them
-- [ ] 2.2.4.2 [backlog] `TESTING.md` 5.53: Default marking (Account wide, Per character, Per copy), This copy only in the menu, copy rows in Marked items
-- [ ] 2.2.4.3 [backlog] `TESTING.md` 5.54: a Locked copy sold by mistake is bought back and stays Locked; a sold Junk copy's mark is gone after a relog
+- [ ] 2.2.4.1 [backlog] [P3] `TESTING.md` 5.52: soulbound copies drop Mail, Junk and Disenchant, Alt+Click marks the copy, a later mark stays, a relog keeps them
+- [ ] 2.2.4.2 [backlog] [P3] `TESTING.md` 5.53: Default marking (Account wide, Per character, Per copy), This copy only in the menu, copy rows in Marked items
+- [ ] 2.2.4.3 [backlog] [P3] `TESTING.md` 5.54: a Locked copy sold by mistake is bought back and stays Locked; a sold Junk copy's mark is gone after a relog
 
 </details>
 
 <details open>
 <summary><b>2.2.5 Trade: Will not be traded takes protected items</b> (#57) · open · 0 / 1</summary>
 
-- [ ] 2.2.5.1 [backlog] `TESTING.md` 5.55: an Always on me item stays in Will not be traded; in the six slots above it's taken back out
+- [ ] 2.2.5.1 [backlog] [P3] `TESTING.md` 5.55: an Always on me item stays in Will not be traded; in the six slots above it's taken back out
 
 </details>
 
 <details open>
 <summary><b>2.2.6 The bare command: /soc opens the settings</b> (#58) · open · 0 / 1</summary>
 
-- [ ] 2.2.6.1 [backlog] Standing row 2.1.10 (`sm-help`): `/soc` opens the settings, `/soc help` and `/soc ?` list the commands, an unknown word points to help
+- [ ] 2.2.6.1 [backlog] [P3] Standing row 2.1.10 (`sm-help`): `/soc` opens the settings, `/soc help` and `/soc ?` list the commands, an unknown word points to help
 
 </details>
 
 <details open>
 <summary><b>2.2.7 README: What makes Custodian different</b> (#59) · open · 0 / 1</summary>
 
-- [ ] 2.2.7.1 [backlog] Read What makes Custodian different (README, and 3.9.1's CurseForge text): every bullet is true of the build you're testing
+- [ ] 2.2.7.1 [backlog] [P3] Read What makes Custodian different (README, and 3.9.1's CurseForge text): every bullet is true of the build you're testing
 
 </details>
 
 <details open>
 <summary><b>2.2.8 Helper functions onto KS (151 of 200 top-level locals)</b> (#60) · open · 0 / 2</summary>
 
-- [ ] 2.2.8.1 [backlog] No change in game: after `/reload`, `/soc selftest` passes, Alt+Click marks, selling a Locked item is bought back, no Lua errors
-- [ ] 2.2.8.2 [backlog] Upgrade from 1.1.0's saved data (for the release; with 2.1.8): a SavedVariables file with 1.1.0's chat on (`chat = true`) or debug on comes up at Basic or Verbose (`db.chatLog`), the old keys gone (#54); and `/soc` alone opens the settings instead of listing the commands, `/soc help` lists them (#58)
+- [ ] 2.2.8.1 [backlog] [P3] No change in game: after `/reload`, `/soc selftest` passes, Alt+Click marks, selling a Locked item is bought back, no Lua errors
+- [ ] 2.2.8.2 [backlog] [P4] Upgrade from 1.1.0's saved data (for the release; with 2.1.8): a SavedVariables file with 1.1.0's chat on (`chat = true`) or debug on comes up at Basic or Verbose (`db.chatLog`), the old keys gone (#54); and `/soc` alone opens the settings instead of listing the commands, `/soc help` lists them (#58)
 
 </details>
 
 <details open>
 <summary><b>2.2.9 KS.COMMANDS for other addons</b> (#61) · open · 0 / 1</summary>
 
-- [ ] 2.2.9.1 [backlog] `/soc scope` alone says what's missing (not Unknown command); with Standing Orders: Vendor's forwarding build, `/sov locked <shift-clicked item>` marks the item Locked
+- [ ] 2.2.9.1 [backlog] [P3] `/soc scope` alone says what's missing (not Unknown command); with Standing Orders: Vendor's forwarding build, `/sov locked <shift-clicked item>` marks the item Locked
 
 </details>
 
 <details open>
 <summary><b>2.2.73 Demo tour: /soc demo</b> (#73) · open · 0 / 2</summary>
 
-- [ ] 2.2.73.1 [backlog] `TESTING.md` 10.1: run the whole tour; nothing can be bought, sold, destroyed, disenchanted or mailed during it; your own marks come back
-- [ ] 2.2.73.2 [backlog] `TESTING.md` 10.2: a vendor ends the tour and your own marks work there
+- [ ] 2.2.73.1 [backlog] [P3] `TESTING.md` 10.1: run the whole tour; nothing can be bought, sold, destroyed, disenchanted or mailed during it; your own marks come back
+- [ ] 2.2.73.2 [backlog] [P3] `TESTING.md` 10.2: a vendor ends the tour and your own marks work there
 
 </details>
 
 <details open>
 <summary><b>2.2.74 What's new popup</b> (#74) · open · 0 / 1</summary>
 
-- [ ] 2.2.74.1 [backlog] `TESTING.md` 10.4: the What's new window after the upgrade, once, with Take the tour
+- [ ] 2.2.74.1 [backlog] [P3] `TESTING.md` 10.4: the What's new window after the upgrade, once, with Take the tour
 
 </details>
 
@@ -164,16 +164,16 @@ problems); finished sections start closed, and a section with an open problem or
 <details open>
 <summary><b>2.1 Smoke</b> (standing) · 0 / 9</summary>
 
-- [ ] 2.1.1 [backlog] `<env> snapshot pre-<version>` `auto executed · game closed` `auto validated · snapshot saved`
-- [ ] 2.1.2 [backlog] A new player's setup: `<env> profile clean --addon StandingOrders_Custodian --addon !BugGrabber` (no saved data, and BugSack starts with no errors; restore brings the old ones back), then `<env> profile only StandingOrders_Custodian !BugGrabber BugSack` (every other addon off) `auto executed · game closed` `auto validated · wow-env status`
-- [ ] 2.1.3 [backlog] Start the game. At character select, open AddOns: only Standing Orders: Custodian (with its ledger icon, not "Out of date"), !BugGrabber and BugSack are ticked
-- [ ] 2.1.4 [backlog] Log in: no Lua errors; the intro window shows after a few seconds, and "Got it" closes it
-- [ ] 2.1.5 [backlog] `/soc selftest` passes, then `/reload` so the result is saved `auto validated · saved self-test`
-- [ ] 2.1.6 [backlog] Exit the game fully and tell Claude the clean install is done (closing the game restores nothing, so restart as often as you like)
-- [ ] 2.1.7 [backlog] `<env> restore` puts your saved marks and every addon's on/off state back `auto executed · after you say the clean install is done` `auto validated · restore verified`
-- [ ] 2.1.8 [backlog] Upgrade: start the game and log in with your own data and addons: your marks are back, `/soc selftest` passes, no Custodian errors `auto validated · saved self-test and BugGrabber`
-- [ ] 2.1.9 [backlog] Chat logging (`sm-chatlog`): a fresh install starts at Off; your saved Basic or Verbose stays after updates (here: `/soc log` still says what you had chosen), and the settings dropdown (advanced options > Chat) offers Off, Basic and Verbose; the zip under test (3.7) says Off and offers Off and Basic. `/soc log off` quiets Custodian's own lines (the red error still shows), `/soc log basic` brings them back
-- [ ] 2.1.10 [backlog] The bare command and help (`sm-help`): `/soc` alone opens the settings (no command list in chat); `/soc help` and `/soc ?` list the commands; `/soc frobnicate` prints one line pointing to `/soc help`
+- [ ] 2.1.1 [backlog] [P3] `<env> snapshot pre-<version>` `auto executed · game closed` `auto validated · snapshot saved`
+- [ ] 2.1.2 [backlog] [P3] A new player's setup: `<env> profile clean --addon StandingOrders_Custodian --addon !BugGrabber` (no saved data, and BugSack starts with no errors; restore brings the old ones back), then `<env> profile only StandingOrders_Custodian !BugGrabber BugSack` (every other addon off) `auto executed · game closed` `auto validated · wow-env status`
+- [ ] 2.1.3 [backlog] [P3] Start the game. At character select, open AddOns: only Standing Orders: Custodian (with its ledger icon, not "Out of date"), !BugGrabber and BugSack are ticked
+- [ ] 2.1.4 [backlog] [P3] Log in: no Lua errors; the intro window shows after a few seconds, and "Got it" closes it
+- [ ] 2.1.5 [backlog] [P3] `/soc selftest` passes, then `/reload` so the result is saved `auto validated · saved self-test`
+- [ ] 2.1.6 [backlog] [P3] Exit the game fully and tell Claude the clean install is done (closing the game restores nothing, so restart as often as you like)
+- [ ] 2.1.7 [backlog] [P3] `<env> restore` puts your saved marks and every addon's on/off state back `auto executed · after you say the clean install is done` `auto validated · restore verified`
+- [ ] 2.1.8 [backlog] [P3] Upgrade: start the game and log in with your own data and addons: your marks are back, `/soc selftest` passes, no Custodian errors `auto validated · saved self-test and BugGrabber`
+- [ ] 2.1.9 [backlog] [P3] Chat logging (`sm-chatlog`): a fresh install starts at Off; your saved Basic or Verbose stays after updates (here: `/soc log` still says what you had chosen), and the settings dropdown (advanced options > Chat) offers Off, Basic and Verbose; the zip under test (3.7) says Off and offers Off and Basic. `/soc log off` quiets Custodian's own lines (the red error still shows), `/soc log basic` brings them back
+- [ ] 2.1.10 [backlog] [P3] The bare command and help (`sm-help`): `/soc` alone opens the settings (no command list in chat); `/soc help` and `/soc ?` list the commands; `/soc frobnicate` prints one line pointing to `/soc help`
 
 </details>
 
