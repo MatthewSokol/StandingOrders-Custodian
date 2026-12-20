@@ -5,6 +5,18 @@ Work to pick from. One line per item: `- [ ] **Title:** what and why (source; le
 ## Inbox
 
 - [ ] P3 **Intro: Standing Orders: Mail is out:** the intro's details still say "(Standing Orders: Mail, coming soon, will mail them)" (`Custodian.lua` ~2267); Mail 1.0.0 is a Release. Present tense, like the README (found 2026-12-19 on the CurseForge plan; level: patch)
+- [ ] P3 **Mailbox close on Forever:** `MAIL_CLOSED` never fires on this client. Mailboxes close through `PLAYER_INTERACTION_MANAGER_FRAME_HIDE` with `Enum.PlayerInteractionType.MailInfo` (17); AltStableWarband handles it that way. Three places wait for `MAIL_CLOSED`:
+  - Highlights.lua:117: `where` stays "mail" after the first mailbox visit.
+  - Custodian.lua:3024: the mail passes are never cleared (only matters once Confirm is back).
+  - CopyTrack.lua:231: "mail" stays open for copy tracking.
+  Handle the interaction-hide event alongside `MAIL_CLOSED`, add a smoke case, and check copy tracking after a mailbox visit (LagLens review by the TipTrim session, 2026-12-20; level: patch)
+- [ ] P4 **Bag refresh cost at the bank:** LagLens saw a 13.9 ms bag-change frame at the bank (ArkInventory, after a mailbox visit). `BAG_UPDATE_DELAYED` runs `RefreshBags` over every button, plus a second walk, `RefreshHighlights`, because `where` stays "mail" (item above). Do it only alongside other Custodian work.
+  - Measure first, at the bank after one mailbox visit, and go on only if the two take about 5 ms or more together:
+    - `/run local K,d=StandingOrdersCustodian,debugprofilestop local t=d() K.RefreshBagIcons() print(("RefreshBags %.1f ms"):format(d()-t))`
+    - `/run local K,d=StandingOrdersCustodian,debugprofilestop local t=d() K.RefreshHighlights() print(("RefreshHighlights %.1f ms"):format(d()-t))`
+  - Fix: coalesce `RefreshBags` with `C_Timer.After(0.1, ...)` and a pending flag in a KS field. Use 0.1 s, not 0.2 s, the rescue delay, so the pass doesn't land in the rescue's frame. Also gate Highlights.lua:118's walk on `KS.HighlightPlace()`.
+  - Smoke: run the timers in one coalescing case, and check that a hidden mailbox makes no highlight walk.
+  - In game: move items between bank and bags one at a time, then in a burst. Icons and tints follow at once, Always on me items still come back, and LagLens shows one pass per burst (LagLens review by the TipTrim session, 2026-12-20; level: patch)
 
 ## Next
 
