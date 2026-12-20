@@ -5,6 +5,7 @@ Work to pick from. One line per item: `- [ ] **Title:** what and why (source; le
 ## Inbox
 
 - [ ] P3 **Intro: Standing Orders: Mail is out:** the intro's details still say "(Standing Orders: Mail, coming soon, will mail them)" (`Custodian.lua` ~2267); Mail 1.0.0 is a Release. Present tense, like the README (found 2026-12-19 on the CurseForge plan; level: patch)
+- [ ] P3 **Junk to the auction house, not only the vendor:** let marked items be sold on the AH as well as vendored. Probably **not a new mark**: Junk stays "get rid of it", and something decides per item whether it's worth more on the AH (recent AH price, minus the deposit and the house cut, compared with the vendor price; items that can't be auctioned, like soulbound ones, always go to the vendor). An optional mark or per-item override ("always auction" / "always vendor") only if the automatic choice gets it wrong too often. Auto vendor (Standing Orders: Vendor) and "auto" auction must both be supported. Auction can't be fully automatic under the game's terms: posting needs **one keypress or click per auction** (the hardware-event rule, as for buying in VendorFlip; no loop, no timer), while price lookups, choosing the price and filling in the post form can be automatic. Likely a new suite addon, **Standing Orders: Auction**, that reads Custodian's marks through the API (as Vendor and Mail do); Custodian's part is the API call and maybe the override in the mark menu. Check overlap with VendorFlip's AH code first (user request 2026-12-18; level: minor)
 
 ## Next
 
