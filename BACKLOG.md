@@ -18,6 +18,9 @@ Work to pick from. One line per item: `- [ ] **Title:** what and why (source; le
   - Smoke: run the timers in one coalescing case, and check that a hidden mailbox makes no highlight walk.
   - In game: move items between bank and bags one at a time, then in a burst. Icons and tints follow at once, Always on me items still come back, and LagLens shows one pass per burst (LagLens review by the TipTrim session, 2026-12-20; level: patch)
 
+- [ ] P4 **Smoke-test the tooltip line hook:** stub `TooltipDataProcessor.AddTooltipPostCall` and `Enum.TooltipDataType` in `tools/wowstub.lua` (without them `KS.HookTooltip` returns early, so smoke never runs its body). Call it with a fake tooltip that counts setter calls: only `AddLine`, one line for a marked item, none for an unmarked one. No `ANCHOR_NONE` or `IsShown` early exit: the default-placed GameTooltip, comparison tooltips and the demo tooltip all use `ANCHOR_NONE`. Ride along with the next change to the hook (Perf Tuning audit, 2026-12-21; level: patch)
+- [ ] P4 **Hide the buyback scan tooltip:** `Copies.lua` (~316-325) never hides `SOCustodianScanTip` after reading it. Hide it after the read. P5 sub-item: use `GetBuybackItemInfo`'s 7th return (isBound) instead of the scan, if Forever has it. To see whether the scan ever runs: `/dump SOCustodianScanTip ~= nil` after a vendor visit with a marked copy in buyback (Perf Tuning audit, 2026-12-21; level: patch)
+
 ## Next
 
 **1.2.0 (user's pick 2026-11-23): the Disenchant tier and per-copy marks.** Built in this order, one PR each:

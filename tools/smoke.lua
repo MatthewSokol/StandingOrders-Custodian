@@ -1313,3 +1313,40 @@ do
   CALL("/soc scope", SlashCmdList.SOC, "scope")
   CHECK("a known word missing what it needs says so", CHAT_HAS("/soc scope needs more"), CHAT[1])
 end
+
+-- LagLens reports (LagLensReports.lua): counts and state go to LagLens when it's there, and nothing breaks without it.
+do
+  local counts, marks = {}, 0
+  LagLens = {
+    Count = function(addon, key, n) counts[addon .. "/" .. key] = (counts[addon .. "/" .. key] or 0) + (n or 1) end,
+    Mark = function() marks = marks + 1 end,
+  }
+  FIRE("BAG_UPDATE_DELAYED")
+  RUN_TIMERS()
+  KS.RefreshHighlights()
+  CHECK("LagLens: a bag change counts a bag pass under the folder name", (counts["StandingOrders_Custodian/bag passes"] or 0) >= 1, counts["StandingOrders_Custodian/bag passes"])
+  CHECK("LagLens: a tint pass is counted", (counts["StandingOrders_Custodian/tint passes"] or 0) >= 1)
+  local s = KS.LagState()
+  CHECK("LagLens: state is numbers, booleans and short words", type(s.buttons) == "number" and type(s["tints on"]) == "boolean"
+    and type(s.demo) == "boolean" and (s["tint place"] == "none" or s["tint place"] == "vendor" or s["tint place"] == "mail"), s["tint place"])
+  -- A buyback that keeps failing (full bags, no gold) retries every 0.7 s: one mark for the run, a count per try.
+  local buy, tries = BuybackItem, 0
+  BuybackItem = function() tries = tries + 1 end
+  KS.SetLevel(4540, L.LOCK, nil, { quiet = true })
+  STUB_BUYBACK = { 4540 }
+  marks = 0
+  FIRE("MERCHANT_SHOW")
+  RUN_TIMERS()
+  CHECK("LagLens: a failing buyback marks its run once, however often it retries", tries >= 3 and marks == 1, tries .. " tries, " .. marks .. " marks")
+  CHECK("LagLens: each buyback try is counted", (counts["StandingOrders_Custodian/buybacks"] or 0) == tries)
+  FIRE("MERCHANT_CLOSED")
+  BuybackItem, STUB_BUYBACK = buy, {}
+  RUN_TIMERS()
+  -- The tooltip line (a hook the profiler charges to the game) reports its own time and passes.
+  local timed
+  LagLens.Time = function(addon, ms) timed = addon == "StandingOrders_Custodian" and ms end
+  KS.LagStop(KS.LagStart())
+  CHECK("LagLens: the tooltip hook reports its time and a pass", type(timed) == "number" and timed >= 0 and (counts["StandingOrders_Custodian/tooltip passes"] or 0) == 1, timed)
+  LagLens = nil
+  CALL("bag refresh without LagLens", function() FIRE("BAG_UPDATE_DELAYED"); RUN_TIMERS(); KS.LagMark("x"); KS.LagStop(KS.LagStart()) end)
+end

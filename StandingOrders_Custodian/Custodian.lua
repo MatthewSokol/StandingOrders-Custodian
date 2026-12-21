@@ -529,6 +529,8 @@ function KS.RescueBuyback()
       rescuing = true
       KS.Guard(id, link, "sell", level)
       KS.Notify("Bought %s back.", link)
+      if KS.LagCount then KS.LagCount("buybacks") end -- one mark per run, not per item (LagLensReports.lua)
+      if KS.LagMark and not KS.lagBuyRun then KS.lagBuyRun = true; KS.LagMark("buyback started") end
       BuybackItem(i)
       if sold and KS.CopyBoughtBack then KS.CopyBoughtBack(sold) end
       C_Timer.After(0.7, function()
@@ -538,6 +540,7 @@ function KS.RescueBuyback()
       return
     end
   end
+  KS.lagBuyRun = nil -- nothing left to buy back: the next one starts a new run
 end
 
 local rescueQueued = false
@@ -637,6 +640,8 @@ local function RescueBank()
           return
         end
         warnedFull[info.itemID] = nil
+        if KS.LagCount then KS.LagCount("bank moves") end
+        if KS.LagMark and not KS.lagBankRun then KS.lagBankRun = true; KS.LagMark("bank moves started") end
         KS.Guard(info.itemID, info.hyperlink, "bank", KS.GetSlotLevel(bag, slot))
         KS.Notify("Moved %s back to your bags.", info.hyperlink)
         bankRescuing = true
@@ -649,6 +654,7 @@ local function RescueBank()
     end
   end
   Debug("bank scan: %d containers (%s), %d slots, nothing to move", #bags, table.concat(bags, ","), slots)
+  if not busy then KS.lagBankRun = nil end
   if busy then
     bankRescuing = true
     C_Timer.After(0.5, function()
@@ -1101,6 +1107,7 @@ function KS.BagAddonStatus()
 end
 
 function RefreshBags()
+  if KS.LagCount then KS.LagCount("bag passes") end -- LagLensReports.lua
   for _, frame in ipairs(KS.BagFrames()) do UpdateFrame(frame) end
   for btn in pairs(hooked) do
     if btn.favesAdapter then UpdateButton(btn) end
@@ -2206,12 +2213,14 @@ end
 function KS.HookTooltip()
   if not (TooltipDataProcessor and Enum and Enum.TooltipDataType) then return end
   TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tip, data)
+    local t0 = KS.LagStart and KS.LagStart() -- LagLensReports.lua: time and count this hook
     local level = KS.GetLevel(data and data.id)
     local setName, setLevel = KS.GetSetProtection(data and data.id)
     local from = (setName and setLevel == level) and (" |cff9d9d9d(equipment set \"" .. setName .. "\")|r") or ScopeText(KS.GetItemScope(data.id))
     local copyLevel = KS.TooltipCopyLevel and KS.TooltipCopyLevel(data) -- this copy's (Copies.lua)
     if copyLevel then level, from = copyLevel, " |cff9d9d9d(this copy)|r" end
     if level ~= NORMAL then tip:AddLine("Standing Orders: " .. LevelText(level) .. from .. (KS.DemoMarkerShown and KS.DemoMarkerShown() and " |cffff8000(DEMO)|r" or "")) end -- pipes:ok
+    if KS.LagStop then KS.LagStop(t0) end
   end)
 end
 
@@ -3024,6 +3033,7 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
   elseif event == "MAIL_CLOSED" then
     KS.ClearPasses("mail")
   elseif event == "MERCHANT_CLOSED" then
+    KS.lagBuyRun = nil
     KS.ClearPasses("merchant")
     merchantOpen = false
   elseif event == "MERCHANT_UPDATE" then
@@ -3035,6 +3045,7 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
     Log("bank opened: containers %s", table.concat(bags, ","))
     QueueBankRescue()
   elseif event == "BANKFRAME_CLOSED" then
+    KS.lagBankRun = nil
     bankOpen = false
   elseif event == "PLAYERBANKSLOTS_CHANGED" or event == "BANK_TABS_CHANGED" then
     QueueBankRescue()

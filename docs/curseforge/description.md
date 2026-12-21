@@ -115,6 +115,10 @@ Supported since 1.2.0: Alt+Click a soulbound item, or set **Default marking** to
 
 If the [Mechanic](https://github.com/Falkicon/Mechanic) dev tool is installed, Standing Orders shows up in its Tests tab (the same checks as `/soc selftest`) and Console (the guard log). Players don't need Mechanic, and Standing Orders doesn't change without it.
 
+## Lag reports with LagLens
+
+With LagLens installed (optional), Custodian's reports show up in LagLens's lag snapshots for debugging: its bag and tooltip passes, buybacks and bank moves, and how long its tooltip line takes. Without LagLens nothing changes.
+
 ## For addon authors
 
 ```lua

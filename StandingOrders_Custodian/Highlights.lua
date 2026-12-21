@@ -94,11 +94,15 @@ function KS.HighlightShown(btn) local tex = tints[btn]; return (tex and tex:IsSh
 
 function KS.RefreshHighlights()
   if not KS.BagButtons then return end
+  if KS.LagCount then KS.LagCount("tint passes") end -- LagLensReports.lua
   for btn in pairs(KS.BagButtons()) do
     local bag, slot = KS.ButtonSlot(btn)
     KS.UpdateHighlight(btn, bag, slot)
   end
 end
+
+-- Which window the tints are for, as Custodian last heard ("vendor", "mail" or nil), for LagLensReports.lua.
+function KS.TintPlace() return where end
 
 local function SetPlace(place)
   where = place

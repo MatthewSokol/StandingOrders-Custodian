@@ -241,6 +241,7 @@ GetMerchantItemLink = function(i) return STUB_MERCHANT[i] and link(STUB_MERCHANT
 BuyMerchantItem = function() end
 -- Buyback: STUB_BUYBACK = { itemID or copy, ... }, the newest last. BuybackItem(i) puts it back in your bags, with
 -- a new item GUID when STUB_BUYBACK_NEWGUID is set (the game may or may not keep it).
+GetTimePreciseSec = function() return os.clock() end
 STUB_BUYBACK = {}
 GetNumBuybackItems = function() return #STUB_BUYBACK end
 GetBuybackItemLink = function(i) local v = STUB_BUYBACK[i]; local id = type(v) == "table" and v.id or v; return id and link(id) end

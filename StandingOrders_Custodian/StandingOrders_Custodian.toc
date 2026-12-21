@@ -5,7 +5,7 @@
 ## Version: @project-version@
 ## SavedVariables: StandingOrdersCustodianDB
 ## SavedVariablesPerCharacter: StandingOrdersCustodianCharDB
-## OptionalDeps: !Mechanic
+## OptionalDeps: !Mechanic, LagLens
 ## IconTexture: Interface\AddOns\StandingOrders_Custodian\Icon
 ## Category: Inventory
 ## Group: StandingOrders
@@ -14,6 +14,7 @@
 ## X-Curse-Project-ID: 1806484
 
 Custodian.lua
+LagLensReports.lua
 Copies.lua
 CopyTrack.lua
 ChatLog.lua
