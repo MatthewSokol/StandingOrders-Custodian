@@ -1342,6 +1342,11 @@ do
   FIRE("MERCHANT_CLOSED")
   BuybackItem, STUB_BUYBACK = buy, {}
   RUN_TIMERS()
+  -- The tooltip line (a hook the profiler charges to the game) reports its own time and passes.
+  local timed
+  LagLens.Time = function(addon, ms) timed = addon == "StandingOrders_Custodian" and ms end
+  KS.LagStop(KS.LagStart())
+  CHECK("LagLens: the tooltip hook reports its time and a pass", type(timed) == "number" and timed >= 0 and (counts["StandingOrders_Custodian/tooltip passes"] or 0) == 1, timed)
   LagLens = nil
-  CALL("bag refresh without LagLens", function() FIRE("BAG_UPDATE_DELAYED"); RUN_TIMERS(); KS.LagMark("x") end)
+  CALL("bag refresh without LagLens", function() FIRE("BAG_UPDATE_DELAYED"); RUN_TIMERS(); KS.LagMark("x"); KS.LagStop(KS.LagStart()) end)
 end
