@@ -151,3 +151,11 @@ Part of the release pipeline in `RELEASING.md`. Before you start: `node tools/gr
 - [ ] 10.5 [backlog] [P3] A new install (`<env> profile clean`): the intro shows with Take the tour (it starts the tour and counts as Got it), and no What's new window
 
 </details>
+
+<details open>
+<summary><b>11 LagLens reports</b> · 0 / 2</summary>
+
+- [ ] 11.1 [beta] [P1] Litmus (with LagLens on): restart the game (this build adds a file, so `/reload` isn't enough), open your bags, move an item, then `/laglens api`: StandingOrders_Custodian is listed with bag passes (and tint passes at a vendor) and its numbers (buttons, tint place, tints on, demo); no Lua errors
+- [ ] 11.2 [release] [P2] At a vendor, sell a Locked item: `/laglens snap test`, then `/laglens`: the seconds before show "bought back" for Custodian; with LagLens disabled Custodian works as before
+
+</details>
