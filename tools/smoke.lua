@@ -1313,3 +1313,22 @@ do
   CALL("/soc scope", SlashCmdList.SOC, "scope")
   CHECK("a known word missing what it needs says so", CHAT_HAS("/soc scope needs more"), CHAT[1])
 end
+
+-- LagLens reports (LagLensReports.lua): counts and state go to LagLens when it's there, and nothing breaks without it.
+do
+  local counts, marks = {}, 0
+  LagLens = {
+    Count = function(addon, key, n) counts[addon .. "/" .. key] = (counts[addon .. "/" .. key] or 0) + (n or 1) end,
+    Mark = function() marks = marks + 1 end,
+  }
+  FIRE("BAG_UPDATE_DELAYED")
+  RUN_TIMERS()
+  KS.RefreshHighlights()
+  CHECK("LagLens: a bag change counts a bag pass under the folder name", (counts["StandingOrders_Custodian/bag passes"] or 0) >= 1, counts["StandingOrders_Custodian/bag passes"])
+  CHECK("LagLens: a tint pass is counted", (counts["StandingOrders_Custodian/tint passes"] or 0) >= 1)
+  local s = KS.LagState()
+  CHECK("LagLens: state is numbers, booleans and short words", type(s.buttons) == "number" and type(s["tints on"]) == "boolean"
+    and type(s.demo) == "boolean" and (s["tint place"] == "none" or s["tint place"] == "vendor" or s["tint place"] == "mail"), s["tint place"])
+  LagLens = nil
+  CALL("bag refresh without LagLens", function() FIRE("BAG_UPDATE_DELAYED"); RUN_TIMERS(); KS.LagMark("x") end)
+end

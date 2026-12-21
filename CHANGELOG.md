@@ -6,6 +6,10 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+### Added
+
+- **LagLens reports:** with LagLens installed (optional), its lag snapshots show what Custodian was doing: bag and tint passes and copy scans per second, buybacks and bank moves as moments, and its state (buttons drawn on, which window the tints are for, tints and demo on or off). Without LagLens nothing changes.
+
 ## [1.3.0] - 2026-12-19
 
 ### Added

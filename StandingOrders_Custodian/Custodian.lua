@@ -529,6 +529,7 @@ function KS.RescueBuyback()
       rescuing = true
       KS.Guard(id, link, "sell", level)
       KS.Notify("Bought %s back.", link)
+      if KS.LagMark then KS.LagMark("bought back") end
       BuybackItem(i)
       if sold and KS.CopyBoughtBack then KS.CopyBoughtBack(sold) end
       C_Timer.After(0.7, function()
@@ -637,6 +638,7 @@ local function RescueBank()
           return
         end
         warnedFull[info.itemID] = nil
+        if KS.LagMark then KS.LagMark("bank move") end
         KS.Guard(info.itemID, info.hyperlink, "bank", KS.GetSlotLevel(bag, slot))
         KS.Notify("Moved %s back to your bags.", info.hyperlink)
         bankRescuing = true
@@ -1101,6 +1103,7 @@ function KS.BagAddonStatus()
 end
 
 function RefreshBags()
+  if KS.LagCount then KS.LagCount("bag passes") end -- LagLensReports.lua
   for _, frame in ipairs(KS.BagFrames()) do UpdateFrame(frame) end
   for btn in pairs(hooked) do
     if btn.favesAdapter then UpdateButton(btn) end

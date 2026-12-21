@@ -93,6 +93,7 @@ end
 function KS.ScanCopies(login)
   local marks = KS.CopyMarks()
   if not marks or (C_Container.GetContainerNumSlots(0) or 0) == 0 then return nil end
+  if KS.LagCount then KS.LagCount("copy scans") end -- LagLensReports.lua
   local me, now = KS.CopyOwner(), time()
   local seen, guids, changed, made = {}, 0, {}, 0
   local all = next(marks) ~= nil or #returning > 0 -- else only bound copies whose item has a mark can matter
