@@ -1,7 +1,8 @@
 -- Custodian: reports to LagLens (optional, `## OptionalDeps: LagLens`), so a lag snapshot shows what Custodian was
 -- doing. LagLens's API.md has the calls. Without LagLens (or with it off) every helper does nothing.
 -- Counts (per second): "bag passes" (mark icons redrawn on every bag button), "tint passes" (vendor and mailbox
--- tints redrawn), "copy scans" (per-copy mark bookkeeping). Marks (rare moments): "bought back", "bank move".
+-- tints redrawn), "copy scans" (per-copy mark bookkeeping), "buybacks", "bank moves". Marks (rare moments), once per
+-- run, not per item: "buyback started", "bank moves started".
 -- State, read only at snapshots and /laglens api, from values Custodian already keeps (no scans).
 -- No item, character or player names ever go to LagLens: only these constant words and numbers.
 local KS = StandingOrdersCustodian

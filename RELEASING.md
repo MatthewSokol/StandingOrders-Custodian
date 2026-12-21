@@ -162,7 +162,7 @@ problems); finished sections start closed, and a section with an open problem or
 <summary><b>2.2.85 LagLens reports</b> (#85) · open · 0 / 2</summary>
 
 - [ ] 2.2.85.1 [beta] [P1] `TESTING.md` 11.1: litmus: /laglens api lists Custodian with its counts and numbers, no Lua errors
-- [ ] 2.2.85.2 [release] [P2] `TESTING.md` 11.2: a buyback shows as a moment in a snapshot; without LagLens nothing changes
+- [ ] 2.2.85.2 [release] [P2] `TESTING.md` 11.2: a buyback shows as one "buyback started" moment and a "buybacks" count; without LagLens nothing changes
 
 </details>
 

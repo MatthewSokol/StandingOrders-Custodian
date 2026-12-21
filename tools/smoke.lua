@@ -1329,6 +1329,19 @@ do
   local s = KS.LagState()
   CHECK("LagLens: state is numbers, booleans and short words", type(s.buttons) == "number" and type(s["tints on"]) == "boolean"
     and type(s.demo) == "boolean" and (s["tint place"] == "none" or s["tint place"] == "vendor" or s["tint place"] == "mail"), s["tint place"])
+  -- A buyback that keeps failing (full bags, no gold) retries every 0.7 s: one mark for the run, a count per try.
+  local buy, tries = BuybackItem, 0
+  BuybackItem = function() tries = tries + 1 end
+  KS.SetLevel(4540, L.LOCK, nil, { quiet = true })
+  STUB_BUYBACK = { 4540 }
+  marks = 0
+  FIRE("MERCHANT_SHOW")
+  RUN_TIMERS()
+  CHECK("LagLens: a failing buyback marks its run once, however often it retries", tries >= 3 and marks == 1, tries .. " tries, " .. marks .. " marks")
+  CHECK("LagLens: each buyback try is counted", (counts["StandingOrders_Custodian/buybacks"] or 0) == tries)
+  FIRE("MERCHANT_CLOSED")
+  BuybackItem, STUB_BUYBACK = buy, {}
+  RUN_TIMERS()
   LagLens = nil
   CALL("bag refresh without LagLens", function() FIRE("BAG_UPDATE_DELAYED"); RUN_TIMERS(); KS.LagMark("x") end)
 end
