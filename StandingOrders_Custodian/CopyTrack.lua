@@ -13,11 +13,14 @@
 local KS = StandingOrdersCustodian
 local L = KS.LEVELS
 local KEEP_AWAY = 60 * 24 * 60 * 60
-local open = {}      -- windows open now: merchant, mail, auction, guildbank, bank (bankClosed: when the bank closed)
+local open = {}      -- windows open now: merchant, mail, auction, guildbank, bank; and when one closed last: bankClosed
+                     -- (the bank), awayClosed (mailbox, auction house or guild bank)
 local sold = {}      -- marked copies sold this session: { guid, id, key, level }
 local returning = {} -- copies bought back, maybe with a new GUID: { guid, id, key }
 local present = {}   -- the copy GUIDs the last pass saw
 local queued = false
+local current        -- the marks the last pass has gone over; nil while the next one is due (KS.CopyIDsCurrent)
+local covered = {}   -- [bag] = how many of its slots that pass has gone over
 
 -- An item link's identity without the parts that change with who's looking (level, spec): item, enchant, gems,
 -- suffix. Buyback links and bag links of one copy compare equal this way.
@@ -66,6 +69,7 @@ local function Departure(bankRead)
   if open.merchant then return "sold" end
   if open.mail or open.auction or open.guildbank then return "away" end
   if not bankRead and (open.bank or (open.bankClosed and GetTime() - open.bankClosed < 3)) then return "bank" end
+  if open.awayClosed and GetTime() - open.awayClosed < 3 then return "away" end -- on its way when that window closed
   return "gone"
 end
 
@@ -97,29 +101,39 @@ function KS.ScanCopies(login)
   local me, now = KS.CopyOwner(), time()
   local seen, guids, changed, made = {}, 0, {}, 0
   local all = next(marks) ~= nil or #returning > 0 -- else only bound copies whose item has a mark can matter
+  covered = {}
+  local unread = false -- an item can't be read yet: it may be a marked copy, and another item than its record says
+  local function noItem(bag, slot) -- the slot is empty, or its item can't be read yet
+    if not all then return end
+    local ok, there
+    if bag then ok, there = pcall(C_Container.HasContainerItem, bag, slot)
+    else ok, there = pcall(C_Item.DoesItemExist, KS.ItemLoc(nil, slot)) end
+    if there or not ok then unread = true end
+  end
   local function visit(bag, slot)
     local id, link, count, isBound
     if bag then
+      covered[bag] = slot
       local info = C_Container.GetContainerItemInfo(bag, slot)
-      if not (info and info.itemID) then return end
+      if not (info and info.itemID) then return noItem(bag, slot) end
       id, link, count, isBound = info.itemID, info.hyperlink, info.stackCount, info.isBound
     else
       id = GetInventoryItemID and GetInventoryItemID("player", slot)
-      if not id then return end
+      if not id then return noItem(nil, slot) end
       link = GetInventoryItemLink and GetInventoryItemLink("player", slot)
     end
     local own = KS.GetOwnLevel(id)
     if not all and (own == L.NORMAL or isBound == false) then return end
     local loc = KS.ItemLoc(bag, slot)
     local guid = KS.LocGUID(loc)
-    if not guid then return end
+    if not guid then unread = true return end
     guids = guids + 1
     seen[guid] = true
     local r = marks[guid] or Adopt(marks, guid, id, Key(link))
     local where, account = KS.CopyPlace(bag)
     if r then
       r.where, r.owner, r.seen, r.left = where, account and "account" or me, now, nil
-      r.link = link or r.link
+      r.id, r.link = id, link or r.link
       Forget(sold, guid)
       Forget(returning, guid)
       if not r.bound and KS.LocSoulbound(loc, isBound) then -- soulbound since it was marked
@@ -154,7 +168,7 @@ function KS.ScanCopies(login)
       for slot = 1, n do visit(bag, slot) end
     end
   end
-  present = seen
+  present, current = seen, not unread and marks or nil
   -- At login, when none of this character's marked copies that were in its bags is found (two or more), their item
   -- GUIDs may not have lasted the logout: keep them as they are rather than count them all as gone.
   local held = false
@@ -218,7 +232,19 @@ local function CleanUp(seen)
   return n
 end
 
+-- Whether each marked copy is still the item its record says (id): the last pass could read every item, and since then
+-- nothing has moved, no copy was marked, and no bag shows more slots than it did (it may have shown none yet). The
+-- guards' search relies on it (Copies.lua).
+function KS.CopyIDsCurrent()
+  if not current or current ~= KS.CopyMarks() then return false end
+  for _, bag in ipairs(KS.CopyBags()) do
+    if (C_Container.GetContainerNumSlots(bag) or 0) > (covered[bag] or 0) then return false end
+  end
+  return true
+end
+
 local function Queue(delay)
+  current = nil
   if queued then return end
   queued = true
   C_Timer.After(delay or 0.3, function()
@@ -226,32 +252,45 @@ local function Queue(delay)
     KS.ScanCopies()
   end)
 end
+KS.QueueCopyPass = Queue -- for Copies.lua
 
 local OPENS = { MERCHANT_SHOW = "merchant", MAIL_SHOW = "mail", AUCTION_HOUSE_SHOW = "auction",
   BANKFRAME_OPENED = "bank", GUILDBANKFRAME_OPENED = "guildbank" }
 local CLOSES = { MERCHANT_CLOSED = "merchant", MAIL_CLOSED = "mail", AUCTION_HOUSE_CLOSED = "auction",
   BANKFRAME_CLOSED = "bank", GUILDBANKFRAME_CLOSED = "guildbank" }
+-- The game's events for any window that opens or closes, with its kind. Forever doesn't always send MAIL_CLOSED
+-- (KS.IsMailboxClose), and maybe not the guild bank's own events; the game's guild bank window goes by these two.
+local SHOW, HIDE = "PLAYER_INTERACTION_MANAGER_FRAME_SHOW", "PLAYER_INTERACTION_MANAGER_FRAME_HIDE"
+local GUILD_BANK = Enum and Enum.PlayerInteractionType and Enum.PlayerInteractionType.GuildBanker
 local f = CreateFrame("Frame")
 for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED", "MERCHANT_SHOW",
   "MERCHANT_CLOSED", "MAIL_SHOW", "MAIL_CLOSED", "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED", "BANKFRAME_OPENED",
-  "BANKFRAME_CLOSED", "GUILDBANKFRAME_OPENED", "GUILDBANKFRAME_CLOSED" }) do
+  "BANKFRAME_CLOSED", "GUILDBANKFRAME_OPENED", "GUILDBANKFRAME_CLOSED", "BAG_UPDATE", SHOW, HIDE }) do
   pcall(f.RegisterEvent, f, event)
 end
-f:SetScript("OnEvent", function(_, event, isLogin)
+f:SetScript("OnEvent", function(_, event, first) -- first: whether it's a login, or the kind of window
+  local isLogin, opened, closed = first, OPENS[event], CLOSES[event]
+  if KS.IsMailboxClose(event, first) then closed = "mail" end
+  if GUILD_BANK and first == GUILD_BANK then
+    if event == SHOW then opened = "guildbank" elseif event == HIDE then closed = "guildbank" end
+  end
   if event == "PLAYER_ENTERING_WORLD" then
     -- A while after login (not a /reload: the buyback list is still there), once your bags are surely loaded.
     C_Timer.After(10, function()
       local seen = KS.ScanCopies(isLogin == true)
       if seen and isLogin == true then CleanUp(seen) end
     end)
-  elseif OPENS[event] then
-    open[OPENS[event]] = true
+  elseif opened then
+    open[opened] = true
     Queue(0.5)
-  elseif CLOSES[event] then
+  elseif closed then
+    if (closed == "mail" or closed == "guildbank") and not open[closed] then return end -- its other event came first
     KS.ScanCopies() -- what left while it was open counts as sold, sent or banked
-    open[CLOSES[event]] = nil
-    if event == "BANKFRAME_CLOSED" then open.bankClosed = GetTime() end
-  else
+    open[closed] = nil
+    if closed == "bank" then open.bankClosed = GetTime() elseif closed ~= "merchant" then open.awayClosed = GetTime() end
+  elseif event == "BAG_UPDATE" then
+    current = nil -- something moves; BAG_UPDATE_DELAYED comes next and queues the pass
+  elseif event ~= SHOW and event ~= HIDE then -- (some other window's)
     Queue()
   end
 end)

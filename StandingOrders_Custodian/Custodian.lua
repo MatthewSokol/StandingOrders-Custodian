@@ -2197,7 +2197,25 @@ function KS.CreatePanel()
   end
 end
 
+-- The game won't open an addon's settings during a fight (a blocked action): say so once, open them when it ends.
+local settingsLater, settingsWaiting -- the frame that waits for the fight to end; whether it waits
 function KS.OpenSettings()
+  if InCombatLockdown and InCombatLockdown() then
+    if not settingsLater then
+      settingsLater = CreateFrame("Frame")
+      settingsLater:SetScript("OnEvent", function(self)
+        self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+        settingsWaiting = false
+        KS.OpenSettings()
+      end)
+    end
+    if not settingsWaiting then
+      KS.Print("The game doesn't open settings during a fight: they open when it ends.")
+      settingsWaiting = true
+      settingsLater:RegisterEvent("PLAYER_REGEN_ENABLED")
+    end
+    return
+  end
   if not category then return end
   if Settings and Settings.OpenToCategory and category.GetID then
     Settings.OpenToCategory(category:GetID())
@@ -2941,6 +2959,14 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Events
 
+-- Whether an event says the mailbox closed: MAIL_CLOSED, which Forever doesn't always send, or the game's event for any
+-- window that closes, with its kind. Both may come for one visit. Highlights.lua and CopyTrack.lua ask too.
+function KS.IsMailboxClose(event, kind)
+  if event == "MAIL_CLOSED" then return true end
+  local kinds = Enum and Enum.PlayerInteractionType
+  return event == "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" and kind ~= nil and kinds ~= nil and kind == kinds.MailInfo
+end
+
 local f = CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")
 f:RegisterEvent("PLAYER_LOGIN")
@@ -2962,6 +2988,7 @@ f:RegisterEvent("TRADE_CLOSED")
 f:RegisterEvent("TRADE_ACCEPT_UPDATE")
 f:RegisterEvent("MAIL_SEND_INFO_UPDATE")
 f:RegisterEvent("MAIL_CLOSED")
+pcall(f.RegisterEvent, f, "PLAYER_INTERACTION_MANAGER_FRAME_HIDE") -- the mailbox closing on Forever (KS.IsMailboxClose)
 f:RegisterEvent("CURRENT_SPELL_CAST_CHANGED")
 f:RegisterUnitEvent("UNIT_SPELLCAST_SENT", "player")
 
@@ -3030,7 +3057,7 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
     QueueRescue()
   elseif event == "EQUIPMENT_SETS_CHANGED" then
     KS.RefreshSets()
-  elseif event == "MAIL_CLOSED" then
+  elseif KS.IsMailboxClose(event, arg1) then
     KS.ClearPasses("mail")
   elseif event == "MERCHANT_CLOSED" then
     KS.lagBuyRun = nil

@@ -111,15 +111,18 @@ local function SetPlace(place)
   if place and C_Timer then C_Timer.After(0, KS.RefreshHighlights) end
 end
 
+-- Not BAG_UPDATE_DELAYED: when items move, each button gets its tint together with its icon (RefreshBags in
+-- Custodian.lua).
 local f = CreateFrame("Frame")
-for _, event in ipairs({ "MERCHANT_SHOW", "MERCHANT_CLOSED", "MAIL_SHOW", "MAIL_CLOSED", "BAG_UPDATE_DELAYED" }) do
+for _, event in ipairs({ "MERCHANT_SHOW", "MERCHANT_CLOSED", "MAIL_SHOW", "MAIL_CLOSED",
+  "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" }) do
   pcall(f.RegisterEvent, f, event)
 end
-f:SetScript("OnEvent", function(_, event)
+f:SetScript("OnEvent", function(_, event, kind)
   if event == "MERCHANT_SHOW" then SetPlace("vendor")
   elseif event == "MAIL_SHOW" then SetPlace("mail")
-  elseif event == "MERCHANT_CLOSED" or event == "MAIL_CLOSED" then SetPlace(nil)
-  elseif where then KS.RefreshHighlights() end -- items moved while the window is open
+  elseif event == "MERCHANT_CLOSED" then SetPlace(nil)
+  elseif where == "mail" and KS.IsMailboxClose(event, kind) then SetPlace(nil) end -- a vendor's tints stay
 end)
 
 -- /soc highlight [on|off]

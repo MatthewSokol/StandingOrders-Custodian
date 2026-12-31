@@ -10,6 +10,16 @@ gets its own version, and a release publishes one of them.
 
 - **LagLens reports:** with LagLens installed (optional), its lag snapshots show what Custodian was doing: bag and tint passes and copy scans, buybacks and bank moves per second, the time its tooltip line takes, the start of a buyback or bank-move run as a moment, and its state (buttons drawn on, which window the tints are for, tints and demo on or off). Without LagLens nothing changes.
 
+### Changed
+
+- **Letters fill faster:** each time you put an item on a letter, Custodian searched all your bags for every item already on it, over 150 times for a letter of 12. Now it only does that for an item that may have a copy with a mark of its own. What can't be mailed, traded or destroyed is the same as before.
+- **Quicker bag changes at a vendor and after opening the mailbox:** each time an item moved, Custodian went over all your bag buttons twice, for the mark icons and again for the tints. Now it does both in one go.
+
+### Fixed
+
+- **Custodian sees the mailbox close:** it waited for an event that WoW Forever doesn't always send, so after a visit it could take the mailbox for open until you logged out, and note marked copies that left your bags as mailed. One you destroyed then stayed in Marked items for 60 days, and one you put in the bank could lose its mark if you didn't open the bank for 60 days.
+- **Settings during a fight:** the game won't open them then, so the command did nothing and left an error. Now Custodian says so and opens them when the fight ends.
+
 ## [1.3.0] - 2026-12-19
 
 ### Added
