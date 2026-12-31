@@ -5,21 +5,14 @@ Work to pick from. One line per item: `- [ ] **Title:** what and why (source; le
 ## Inbox
 
 - [ ] P3 **Intro: Standing Orders: Mail is out:** the intro's details still say "(Standing Orders: Mail, coming soon, will mail them)" (`Custodian.lua` ~2267); Mail 1.0.0 is a Release. Present tense, like the README (found 2026-12-19 on the CurseForge plan; level: patch)
-- [ ] P3 **Mailbox close on Forever:** `MAIL_CLOSED` never fires on this client. Mailboxes close through `PLAYER_INTERACTION_MANAGER_FRAME_HIDE` with `Enum.PlayerInteractionType.MailInfo` (17); AltStableWarband handles it that way. Three places wait for `MAIL_CLOSED`:
-  - Highlights.lua:117: `where` stays "mail" after the first mailbox visit.
-  - Custodian.lua:3024: the mail passes are never cleared (only matters once Confirm is back).
-  - CopyTrack.lua:231: "mail" stays open for copy tracking.
-  Handle the interaction-hide event alongside `MAIL_CLOSED`, add a smoke case, and check copy tracking after a mailbox visit (LagLens review by the TipTrim session, 2026-12-20; level: patch)
-- [ ] P4 **Bag refresh cost at the bank:** LagLens saw a 13.9 ms bag-change frame at the bank (ArkInventory, after a mailbox visit). `BAG_UPDATE_DELAYED` runs `RefreshBags` over every button, plus a second walk, `RefreshHighlights`, because `where` stays "mail" (item above). Do it only alongside other Custodian work.
-  - Measure first, at the bank after one mailbox visit, and go on only if the two take about 5 ms or more together:
-    - `/run local K,d=StandingOrdersCustodian,debugprofilestop local t=d() K.RefreshBagIcons() print(("RefreshBags %.1f ms"):format(d()-t))`
-    - `/run local K,d=StandingOrdersCustodian,debugprofilestop local t=d() K.RefreshHighlights() print(("RefreshHighlights %.1f ms"):format(d()-t))`
-  - Fix: coalesce `RefreshBags` with `C_Timer.After(0.1, ...)` and a pending flag in a KS field. Use 0.1 s, not 0.2 s, the rescue delay, so the pass doesn't land in the rescue's frame. Also gate Highlights.lua:118's walk on `KS.HighlightPlace()`.
-  - Smoke: run the timers in one coalescing case, and check that a hidden mailbox makes no highlight walk.
-  - In game: move items between bank and bags one at a time, then in a burst. Icons and tints follow at once, Always on me items still come back, and LagLens shows one pass per burst (LagLens review by the TipTrim session, 2026-12-20; level: patch)
+- [x] P3 **Mailbox close on Forever:** Custodian also takes `PLAYER_INTERACTION_MANAGER_FRAME_HIDE` with MailInfo as the mailbox closing (highlights, mail passes, copy tracking), with smoke cases (done on perf/letter-walks)
+- [ ] P4 **Bag refresh cost at the bank:** several bag changes close together each give a full pass over the bag buttons. Coalesce `RefreshBags` with `C_Timer.After(0.1, ...)` and a pending flag (0.1 s, not the rescue's 0.2 s). The second pass, the tints, is gone already (perf/letter-walks). Measure first: `/run local K,d=StandingOrdersCustodian,debugprofilestop local t=d() K.RefreshBagIcons() print(("RefreshBags %.1f ms"):format(d()-t))` at the bank; go on only at about 5 ms or more. Smoke: one coalescing case. In game: moves one at a time and in a burst; icons and tints follow, Always on me items still come back (LagLens review; level: patch)
 
 - [ ] P4 **Smoke-test the tooltip line hook:** stub `TooltipDataProcessor.AddTooltipPostCall` and `Enum.TooltipDataType` in `tools/wowstub.lua` (without them `KS.HookTooltip` returns early, so smoke never runs its body). Call it with a fake tooltip that counts setter calls: only `AddLine`, one line for a marked item, none for an unmarked one. No `ANCHOR_NONE` or `IsShown` early exit: the default-placed GameTooltip, comparison tooltips and the demo tooltip all use `ANCHOR_NONE`. Ride along with the next change to the hook (Perf Tuning audit, 2026-12-21; level: patch)
 - [ ] P4 **Hide the buyback scan tooltip:** `Copies.lua` (~316-325) never hides `SOCustodianScanTip` after reading it. Hide it after the read. P5 sub-item: use `GetBuybackItemInfo`'s 7th return (isBound) instead of the scan, if Forever has it. To see whether the scan ever runs: `/dump SOCustodianScanTip ~= nil` after a vendor visit with a marked copy in buyback (Perf Tuning audit, 2026-12-21; level: patch)
+- [ ] P3 **A marked copy unreadable at login loses its mark:** the clean-up 10 s after login drops copy marks it can't find. If the game can't read an item yet, its mark is lost for good. Clean up only when the pass could read everything: `if seen and isLogin == true and KS.CopyIDsCurrent() then CleanUp(seen) end`; two smoke checks then need test items with GUIDs (Perf Tuning draft review; level: patch)
+- [ ] P4 **Bank copy loses its mark through the Marked items window:** away from the bank, pick "Item's mark" on an unbound copy that's in the bank, then a mark again in the same row: the new record says bags, so the copy counts as gone. `KS.SetCopyMark` could take the place from the row (Perf Tuning draft review; level: patch)
+- [ ] P4 **Copy-tracking gaps:** a marked bag in a bag slot isn't scanned (`ScanCopies` reads equipment slots 1-19 only); a letter whose marked copy leaves only once a vendor opens counts as sold; the guild bank's events on Forever are unproven, and the demo tour ends at the guild bank only on `GUILDBANKFRAME_OPENED` (Perf Tuning draft review; level: patch)
 
 ## Next
 

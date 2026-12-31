@@ -159,3 +159,14 @@ Part of the release pipeline in `RELEASING.md`. Before you start: `node tools/gr
 - [ ] 11.2 [release] [P2] At a vendor, sell a Locked item: `/laglens snap test`, then `/laglens`: the seconds before show one "buyback started" mark for Custodian and a "buybacks" count; with LagLens disabled Custodian works as before
 
 </details>
+
+<details open>
+<summary><b>12 Faster letters, one tint pass, mailbox close, settings in a fight</b> · 0 / 5</summary>
+
+- [ ] 12.1 [beta] [P1] Litmus: `/reload`. With new marks set to the copy (`/soc scope copy`), Alt+Click an unbound green item until it's Locked. Right-click it at an open letter, then drag it out of the bags to delete it. Pass: refused both times with the red "is Locked"; no Lua errors. Set the scope back
+- [ ] 12.2 [release] [P2] Fill a letter with 7 or more unmarked items (Standing Orders: Mail, or by hand). Pass: no hitch, an item marked Locked is still refused, and two seconds after the last bag change `/run print(StandingOrdersCustodian.CopyIDsCurrent())` prints true
+- [ ] 12.3 [release] [P2] At a vendor, sell a Junk item and buy it back; at the mailbox, move a Locked item to another slot. Pass: the tint goes and comes with the item
+- [ ] 12.4 [release] [P2] Open and close the mailbox, then open the bags away from it. Pass: no red or blue tints; `/laglens api` shows tint place none
+- [ ] 12.5 [release] [P3] Hit a target dummy or a mob and type `/soc settings`. Pass: one chat line, no error in BugSack, and the settings open when the fight ends
+
+</details>

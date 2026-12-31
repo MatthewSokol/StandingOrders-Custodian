@@ -168,6 +168,17 @@ problems); finished sections start closed, and a section with an open problem or
 </details>
 
 <details open>
+<summary><b>2.2.86 Faster letters and the mailbox close</b> (#86) · open · 0 / 5</summary>
+
+- [ ] 2.2.86.1 [beta] [P1] `TESTING.md` 12.1: litmus: a Locked copy is refused at a letter and on delete; no Lua errors
+- [ ] 2.2.86.2 [release] [P2] `TESTING.md` 12.2: a full letter fills without a hitch; Locked still refused
+- [ ] 2.2.86.3 [release] [P2] `TESTING.md` 12.3: tints follow items at a vendor and the mailbox
+- [ ] 2.2.86.4 [release] [P2] `TESTING.md` 12.4: no tints after the mailbox closes
+- [ ] 2.2.86.5 [release] [P3] `TESTING.md` 12.5: settings in a fight open when it ends
+
+</details>
+
+<details open>
 <summary><b>2 Smoke, then acceptance</b> · 0 / 2 sections</summary>
 
 <details open>
