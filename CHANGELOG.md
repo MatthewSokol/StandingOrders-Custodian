@@ -18,6 +18,7 @@ gets its own version, and a release publishes one of them.
 ### Fixed
 
 - **Custodian sees the mailbox close:** it waited for an event that WoW Forever doesn't always send, so after a visit it could take the mailbox for open until you logged out, and note marked copies that left your bags as mailed. One you destroyed then stayed in Marked items for 60 days, and one you put in the bank could lose its mark if you didn't open the bank for 60 days.
+- **Settings during a fight:** the game won't open them then, so the command did nothing and left an error. Now Custodian says so and opens them when the fight ends.
 
 ## [1.3.0] - 2026-12-19
 

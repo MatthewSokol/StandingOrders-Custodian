@@ -2197,7 +2197,25 @@ function KS.CreatePanel()
   end
 end
 
+-- The game won't open an addon's settings during a fight (a blocked action): say so once, open them when it ends.
+local settingsLater, settingsWaiting -- the frame that waits for the fight to end; whether it waits
 function KS.OpenSettings()
+  if InCombatLockdown and InCombatLockdown() then
+    if not settingsLater then
+      settingsLater = CreateFrame("Frame")
+      settingsLater:SetScript("OnEvent", function(self)
+        self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+        settingsWaiting = false
+        KS.OpenSettings()
+      end)
+    end
+    if not settingsWaiting then
+      KS.Print("The game doesn't open settings during a fight: they open when it ends.")
+      settingsWaiting = true
+      settingsLater:RegisterEvent("PLAYER_REGEN_ENABLED")
+    end
+    return
+  end
   if not category then return end
   if Settings and Settings.OpenToCategory and category.GetID then
     Settings.OpenToCategory(category:GetID())

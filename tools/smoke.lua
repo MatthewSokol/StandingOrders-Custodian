@@ -1609,3 +1609,26 @@ do
   LagLens = nil
   CALL("bag refresh without LagLens", function() FIRE("BAG_UPDATE_DELAYED"); RUN_TIMERS(); KS.LagMark("x"); KS.LagStop(KS.LagStart()) end)
 end
+
+-- Settings during a fight: the game blocks opening them, so Custodian says so once and opens them when it ends.
+do
+  local opened, inFight = 0, true
+  local open, lockdown = Settings and Settings.OpenToCategory, InCombatLockdown
+  Settings = Settings or {}
+  Settings.OpenToCategory = function() opened = opened + 1 end
+  InCombatLockdown = function() return inFight end
+  CHAT = {}
+  KS.OpenSettings()
+  KS.OpenSettings()
+  local lines = 0
+  for _, l in ipairs(CHAT) do if tostring(l):find("during a fight") then lines = lines + 1 end end
+  CHECK("settings in a fight: not opened, one chat line", opened == 0 and lines == 1, opened .. " opened, " .. lines .. " lines")
+  inFight = false
+  local real, again = KS.OpenSettings, 0
+  KS.OpenSettings = function() again = again + 1 end
+  FIRE("PLAYER_REGEN_ENABLED")
+  CHECK("settings in a fight: they open when it ends", again == 1, again)
+  FIRE("PLAYER_REGEN_ENABLED")
+  CHECK("settings in a fight: only once", again == 1, again)
+  KS.OpenSettings, Settings.OpenToCategory, InCombatLockdown = real, open, lockdown
+end
