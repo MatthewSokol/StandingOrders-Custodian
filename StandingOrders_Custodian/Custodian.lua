@@ -2941,6 +2941,14 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Events
 
+-- Whether an event says the mailbox closed: MAIL_CLOSED, which Forever doesn't always send, or the game's event for any
+-- window that closes, with its kind. Both may come for one visit. Highlights.lua and CopyTrack.lua ask too.
+function KS.IsMailboxClose(event, kind)
+  if event == "MAIL_CLOSED" then return true end
+  local kinds = Enum and Enum.PlayerInteractionType
+  return event == "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" and kind ~= nil and kinds ~= nil and kind == kinds.MailInfo
+end
+
 local f = CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")
 f:RegisterEvent("PLAYER_LOGIN")
@@ -2962,6 +2970,7 @@ f:RegisterEvent("TRADE_CLOSED")
 f:RegisterEvent("TRADE_ACCEPT_UPDATE")
 f:RegisterEvent("MAIL_SEND_INFO_UPDATE")
 f:RegisterEvent("MAIL_CLOSED")
+pcall(f.RegisterEvent, f, "PLAYER_INTERACTION_MANAGER_FRAME_HIDE") -- the mailbox closing on Forever (KS.IsMailboxClose)
 f:RegisterEvent("CURRENT_SPELL_CAST_CHANGED")
 f:RegisterUnitEvent("UNIT_SPELLCAST_SENT", "player")
 
@@ -3030,7 +3039,7 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
     QueueRescue()
   elseif event == "EQUIPMENT_SETS_CHANGED" then
     KS.RefreshSets()
-  elseif event == "MAIL_CLOSED" then
+  elseif KS.IsMailboxClose(event, arg1) then
     KS.ClearPasses("mail")
   elseif event == "MERCHANT_CLOSED" then
     KS.lagBuyRun = nil

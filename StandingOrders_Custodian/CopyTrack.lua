@@ -13,7 +13,8 @@
 local KS = StandingOrdersCustodian
 local L = KS.LEVELS
 local KEEP_AWAY = 60 * 24 * 60 * 60
-local open = {}      -- windows open now: merchant, mail, auction, guildbank, bank (bankClosed: when the bank closed)
+local open = {}      -- windows open now: merchant, mail, auction, guildbank, bank; and when one closed last: bankClosed
+                     -- (the bank), awayClosed (mailbox, auction house or guild bank)
 local sold = {}      -- marked copies sold this session: { guid, id, key, level }
 local returning = {} -- copies bought back, maybe with a new GUID: { guid, id, key }
 local present = {}   -- the copy GUIDs the last pass saw
@@ -68,6 +69,7 @@ local function Departure(bankRead)
   if open.merchant then return "sold" end
   if open.mail or open.auction or open.guildbank then return "away" end
   if not bankRead and (open.bank or (open.bankClosed and GetTime() - open.bankClosed < 3)) then return "bank" end
+  if open.awayClosed and GetTime() - open.awayClosed < 3 then return "away" end -- on its way when that window closed
   return "gone"
 end
 
@@ -256,29 +258,39 @@ local OPENS = { MERCHANT_SHOW = "merchant", MAIL_SHOW = "mail", AUCTION_HOUSE_SH
   BANKFRAME_OPENED = "bank", GUILDBANKFRAME_OPENED = "guildbank" }
 local CLOSES = { MERCHANT_CLOSED = "merchant", MAIL_CLOSED = "mail", AUCTION_HOUSE_CLOSED = "auction",
   BANKFRAME_CLOSED = "bank", GUILDBANKFRAME_CLOSED = "guildbank" }
+-- The game's events for any window that opens or closes, with its kind. Forever doesn't always send MAIL_CLOSED
+-- (KS.IsMailboxClose), and maybe not the guild bank's own events; the game's guild bank window goes by these two.
+local SHOW, HIDE = "PLAYER_INTERACTION_MANAGER_FRAME_SHOW", "PLAYER_INTERACTION_MANAGER_FRAME_HIDE"
+local GUILD_BANK = Enum and Enum.PlayerInteractionType and Enum.PlayerInteractionType.GuildBanker
 local f = CreateFrame("Frame")
 for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED", "MERCHANT_SHOW",
   "MERCHANT_CLOSED", "MAIL_SHOW", "MAIL_CLOSED", "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED", "BANKFRAME_OPENED",
-  "BANKFRAME_CLOSED", "GUILDBANKFRAME_OPENED", "GUILDBANKFRAME_CLOSED", "BAG_UPDATE" }) do
+  "BANKFRAME_CLOSED", "GUILDBANKFRAME_OPENED", "GUILDBANKFRAME_CLOSED", "BAG_UPDATE", SHOW, HIDE }) do
   pcall(f.RegisterEvent, f, event)
 end
-f:SetScript("OnEvent", function(_, event, isLogin)
+f:SetScript("OnEvent", function(_, event, first) -- first: whether it's a login, or the kind of window
+  local isLogin, opened, closed = first, OPENS[event], CLOSES[event]
+  if KS.IsMailboxClose(event, first) then closed = "mail" end
+  if GUILD_BANK and first == GUILD_BANK then
+    if event == SHOW then opened = "guildbank" elseif event == HIDE then closed = "guildbank" end
+  end
   if event == "PLAYER_ENTERING_WORLD" then
     -- A while after login (not a /reload: the buyback list is still there), once your bags are surely loaded.
     C_Timer.After(10, function()
       local seen = KS.ScanCopies(isLogin == true)
       if seen and isLogin == true then CleanUp(seen) end
     end)
-  elseif OPENS[event] then
-    open[OPENS[event]] = true
+  elseif opened then
+    open[opened] = true
     Queue(0.5)
-  elseif CLOSES[event] then
+  elseif closed then
+    if (closed == "mail" or closed == "guildbank") and not open[closed] then return end -- its other event came first
     KS.ScanCopies() -- what left while it was open counts as sold, sent or banked
-    open[CLOSES[event]] = nil
-    if event == "BANKFRAME_CLOSED" then open.bankClosed = GetTime() end
+    open[closed] = nil
+    if closed == "bank" then open.bankClosed = GetTime() elseif closed ~= "merchant" then open.awayClosed = GetTime() end
   elseif event == "BAG_UPDATE" then
     current = nil -- something moves; BAG_UPDATE_DELAYED comes next and queues the pass
-  else
+  elseif event ~= SHOW and event ~= HIDE then -- (some other window's)
     Queue()
   end
 end)

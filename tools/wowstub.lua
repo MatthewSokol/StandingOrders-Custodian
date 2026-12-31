@@ -8,7 +8,8 @@ KNOWN_EVENTS = {
   MAIL_SEND_INFO_UPDATE = true, MAIL_SHOW = true, MAIL_CLOSED = true, EQUIPMENT_SETS_CHANGED = true, CURRENT_SPELL_CAST_CHANGED = true, UNIT_SPELLCAST_SENT = true,
   TRADE_SKILL_SHOW = true, TRADE_SKILL_UPDATE = true,
   PLAYER_ENTERING_WORLD = true, PLAYER_EQUIPMENT_CHANGED = true, AUCTION_HOUSE_SHOW = true, AUCTION_HOUSE_CLOSED = true,
-  PLAYER_LOGOUT = true, PLAYER_REGEN_ENABLED = true,
+  PLAYER_LOGOUT = true, PLAYER_REGEN_ENABLED = true, GUILDBANKFRAME_OPENED = true, GUILDBANKFRAME_CLOSED = true,
+  PLAYER_INTERACTION_MANAGER_FRAME_SHOW = true, PLAYER_INTERACTION_MANAGER_FRAME_HIDE = true,
 }
 
 local frames = {}
@@ -213,6 +214,7 @@ for k, v in pairs(C_Item_extra) do C_Item[k] = v end
 C_Item_extra = nil
 Enum = {
   BankType = { Character = 0, Account = 2 },
+  PlayerInteractionType = { Merchant = 5, Banker = 8, GuildBanker = 10, MailInfo = 17 },
   BagIndex = { ReagentBag = 5, CharacterBankTab_1 = 6, AccountBankTab_1 = 12 },
   ItemClass = { Consumable = 0, Container = 1, Weapon = 2, Armor = 4, Reagent = 5, Projectile = 6,
     Tradegoods = 7, Recipe = 9, Quiver = 11, Questitem = 12, Key = 13, Miscellaneous = 15 },

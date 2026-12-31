@@ -628,6 +628,29 @@ for _, window in ipairs({ "MERCHANT", "MAIL" }) do
   FIRE(window .. "_CLOSED")
 end
 KS.SetLevel(7001, was7001, nil, { quiet = true, scope = "account" })
+-- Forever closes the mailbox without MAIL_CLOSED, with the game's event for any window that closes and its kind.
+do
+  local HIDE, WINDOW = "PLAYER_INTERACTION_MANAGER_FRAME_HIDE", Enum.PlayerInteractionType
+  FIRE("MAIL_SHOW")
+  FIRE(HIDE, WINDOW.Merchant)
+  CHECK("another window closing leaves the mailbox's tints", KS.TintPlace() == "mail")
+  FIRE(HIDE, WINDOW.MailInfo)
+  CHECK("the mailbox closing without MAIL_CLOSED ends them", KS.TintPlace() == nil)
+  FIRE("MAIL_SHOW")
+  FIRE("MERCHANT_SHOW")
+  FIRE(HIDE, WINDOW.MailInfo)
+  CHECK("...and leaves a vendor's, opened meanwhile", KS.TintPlace() == "vendor")
+  FIRE("MERCHANT_CLOSED")
+  -- A one-time pass for mailing (Confirm) lasts until the mailbox closes.
+  KS.AskToAllow(2770, STUB_LINK(2770), "mail")
+  StaticPopupDialogs.SOC_CONFIRM.OnAccept(nil, STUB_POPUP.data)
+  local used = KS.UsePass(2770, "mail")
+  FIRE(HIDE, WINDOW.Merchant)
+  local kept = KS.HasPass(2770)
+  FIRE(HIDE, WINDOW.MailInfo)
+  CHECK("...a pass for mailing ends with the mailbox too", used and kept and not KS.HasPass(2770))
+  STUB_POPUP = nil
+end
 -- At the mailbox with Posty's (or Postal's) Express on and hooked into the default bags' click, Alt+Left-click on a
 -- default bag button is Express's (it attaches the item): no mark change. A bag addon's buttons (ElvUI here) stay
 -- Custodian's: Express never sees those clicks (in game: ArkInventory, where Express attached nothing).
@@ -905,6 +928,77 @@ CHECK("at login, none of two marked copies found in the bags: both kept (GUIDs m
 STUB_BAGS[6], STUB_BAGS[4], STUB_NOW = {}, nil, nil
 for k in pairs(cm) do cm[k] = nil end
 A(7201, L.NORMAL)
+
+-- After a mailbox visit on Forever (closed without MAIL_CLOSED), a marked copy that leaves isn't filed as mailed.
+do
+  local SHOW, HIDE = "PLAYER_INTERACTION_MANAGER_FRAME_SHOW", "PLAYER_INTERACTION_MANAGER_FRAME_HIDE"
+  local WINDOW, pass, passes = Enum.PlayerInteractionType, KS.ScanCopies, 0
+  local bracers = { id = 7201, guid = "Item-0-0-K" }
+  STUB_BAGS[4] = { nil, { id = 7202, guid = "Item-0-0-L" } } -- one that stays, so item GUIDs can be read
+  -- The copy is in your bags, the mailbox opens and closes again.
+  local function visit()
+    STUB_BAGS[4][1] = bracers
+    scan()
+    scan("MAIL_SHOW")
+    FIRE(HIDE, WINDOW.MailInfo)
+  end
+  STUB_BAGS[4][1], STUB_TIME = bracers, 200
+  KS.SetCopyMark(KS.CopyAt(4, 1), L.LOCK, { quiet = true })
+  visit()
+  STUB_TIME = 260
+  scan("BANKFRAME_OPENED")
+  STUB_BAGS[4][1], STUB_BAGS[6] = nil, nil -- it goes in the bank, which closes before Custodian has looked there
+  FIRE("BANKFRAME_CLOSED")
+  CHECK("a marked copy put in the bank after a mailbox visit is filed as banked, not mailed", cm["Item-0-0-K"].where == "bank", cm["Item-0-0-K"].where)
+  STUB_BAGS[6], STUB_NOW, STUB_TIME = {}, 1000000 + 61 * 24 * 60 * 60, 400
+  FIRE("PLAYER_ENTERING_WORLD", true, false); RUN_TIMERS()
+  CHECK("...so it's still marked when you're back at the bank after more than 60 days", cm["Item-0-0-K"] and cm["Item-0-0-K"].level == L.LOCK)
+  visit()
+  scan("BANKFRAME_OPENED")
+  FIRE("BANKFRAME_CLOSED")
+  STUB_TIME, STUB_BAGS[4][1] = 402, nil
+  scan()
+  CHECK("...also when it's put there just before the bank closed", cm["Item-0-0-K"].where == "bank", cm["Item-0-0-K"].where)
+  -- What a copy counts as when it leaves with a window open, just before it closes, 1 second after and 10 seconds after.
+  -- The guild bank's opening and closing are heard by the same two events.
+  for _, w in ipairs({ { "mailed", "away away away gone", "MAIL_SHOW", 0, HIDE, WINDOW.MailInfo },
+    { "put up for auction", "away away away gone", "AUCTION_HOUSE_SHOW", 0, "AUCTION_HOUSE_CLOSED" },
+    { "put in the guild bank", "away away away gone", SHOW, WINDOW.GuildBanker, HIDE, WINDOW.GuildBanker },
+    { "sold", "sold sold gone gone", "MERCHANT_SHOW", 0, "MERCHANT_CLOSED" } }) do
+    local places = {}
+    for when = 1, 4 do
+      visit()
+      STUB_TIME = STUB_TIME + 100
+      FIRE(w[3], w[4]); RUN_TIMERS()
+      if when <= 2 then STUB_BAGS[4][1] = nil end
+      if when == 1 then scan() end
+      FIRE(w[5], w[6])
+      STUB_TIME, STUB_BAGS[4][1] = STUB_TIME + (when == 4 and 10 or 1), nil
+      scan()
+      places[when] = cm["Item-0-0-K"].where
+    end
+    places = table.concat(places, " ")
+    CHECK("a marked copy " .. w[1] .. ", with the window open, as it closes, 1 second and 10 seconds later: " .. w[2], places == w[2], places)
+  end
+  scan("MAIL_SHOW")
+  KS.ScanCopies = function(...) passes = passes + 1; return pass(...) end
+  FIRE(SHOW, WINDOW.Merchant)
+  FIRE(HIDE, WINDOW.Merchant)
+  RUN_TIMERS()
+  CHECK("another window opening or closing is no reason to go over the copies", passes == 0, passes)
+  FIRE("MAIL_CLOSED")
+  FIRE(HIDE, WINDOW.MailInfo)
+  RUN_TIMERS()
+  CHECK("a client that sends both closing events: one pass", passes == 1, passes)
+  FIRE("GUILDBANKFRAME_OPENED")
+  FIRE(SHOW, WINDOW.GuildBanker)
+  RUN_TIMERS()
+  FIRE(HIDE, WINDOW.GuildBanker)
+  FIRE("GUILDBANKFRAME_CLOSED")
+  RUN_TIMERS()
+  CHECK("...and one each for the guild bank opening and closing", passes == 3, passes)
+  KS.ScanCopies, STUB_BAGS[4], STUB_NOW, STUB_TIME, cm["Item-0-0-K"] = pass, nil, nil, nil, nil
+end
 
 -- Mailing, trading and destroying: your bags are searched only for an item that may have a marked copy (Copies.lua).
 -- The answer has to be that of a search through every slot (searched, as it was), for every mix of marks.
