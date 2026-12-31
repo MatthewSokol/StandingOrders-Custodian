@@ -13,6 +13,7 @@ gets its own version, and a release publishes one of them.
 ### Changed
 
 - **Letters fill faster:** each time you put an item on a letter, Custodian searched all your bags for every item already on it, over 150 times for a letter of 12. Now it only does that for an item that may have a copy with a mark of its own. What can't be mailed, traded or destroyed is the same as before.
+- **Quicker bag changes at a vendor and after opening the mailbox:** each time an item moved, Custodian went over all your bag buttons twice, for the mark icons and again for the tints. Now it does both in one go.
 
 ## [1.3.0] - 2026-12-19
 

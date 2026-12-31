@@ -613,6 +613,20 @@ CHECK("at the mailbox a Junk item isn't tinted", KS.HighlightPlace() == "mail" a
 KS.SetLevel(7001, L.MAIL, nil, { quiet = true, scope = "account" })
 CHECK("...a Mail item is", KS.HighlightShown(elv) ~= nil)
 FIRE("MAIL_CLOSED")
+-- Items that move while the window is open: the tints follow in the same event, in a bag addon and in the default bags.
+KS.SetLevel(7001, L.LOCK, nil, { quiet = true, scope = "account" })
+for _, window in ipairs({ "MERCHANT", "MAIL" }) do
+  local carried = STUB_BAGS[0][1]
+  FIRE(window .. "_SHOW")
+  STUB_BAGS[2][1], STUB_BAGS[0][1] = nil, nil
+  FIRE("BAG_UPDATE_DELAYED")
+  local off = not KS.HighlightShown(elv) and not KS.HighlightShown(bagButtons[1])
+  STUB_BAGS[2][1], STUB_BAGS[0][1] = 7001, 7001
+  FIRE("BAG_UPDATE_DELAYED")
+  CHECK("Locked items moved (" .. window .. "): no tint where they were, a tint where they are", off and KS.HighlightShown(elv) and KS.HighlightShown(bagButtons[1]))
+  STUB_BAGS[0][1] = carried
+  FIRE(window .. "_CLOSED")
+end
 KS.SetLevel(7001, was7001, nil, { quiet = true, scope = "account" })
 -- At the mailbox with Posty's (or Postal's) Express on and hooked into the default bags' click, Alt+Left-click on a
 -- default bag button is Express's (it attaches the item): no mark change. A bag addon's buttons (ElvUI here) stay
@@ -1470,6 +1484,13 @@ do
   KS.RefreshHighlights()
   CHECK("LagLens: a bag change counts a bag pass under the folder name", (counts["StandingOrders_Custodian/bag passes"] or 0) >= 1, counts["StandingOrders_Custodian/bag passes"])
   CHECK("LagLens: a tint pass is counted", (counts["StandingOrders_Custodian/tint passes"] or 0) >= 1)
+  FIRE("MERCHANT_SHOW")
+  RUN_TIMERS()
+  counts = {}
+  FIRE("BAG_UPDATE_DELAYED")
+  CHECK("LagLens: a bag change at a vendor is one bag pass, with no tint pass besides", counts["StandingOrders_Custodian/bag passes"] == 1 and not counts["StandingOrders_Custodian/tint passes"], counts["StandingOrders_Custodian/tint passes"])
+  FIRE("MERCHANT_CLOSED")
+  RUN_TIMERS()
   local s = KS.LagState()
   CHECK("LagLens: state is numbers, booleans and short words", type(s.buttons) == "number" and type(s["tints on"]) == "boolean"
     and type(s.demo) == "boolean" and (s["tint place"] == "none" or s["tint place"] == "vendor" or s["tint place"] == "mail"), s["tint place"])
