@@ -3,7 +3,7 @@
 -- and stops the file loading, so add one only after checking it exists on Forever.
 KNOWN_EVENTS = {
   ADDON_LOADED = true, PLAYER_LOGIN = true, MERCHANT_SHOW = true, MERCHANT_CLOSED = true, MERCHANT_UPDATE = true,
-  BANKFRAME_OPENED = true, BANKFRAME_CLOSED = true, PLAYERBANKSLOTS_CHANGED = true, BAG_UPDATE_DELAYED = true,
+  BANKFRAME_OPENED = true, BANKFRAME_CLOSED = true, PLAYERBANKSLOTS_CHANGED = true, BAG_UPDATE = true, BAG_UPDATE_DELAYED = true,
   TRADE_PLAYER_ITEM_CHANGED = true, TRADE_SHOW = true, TRADE_CLOSED = true, TRADE_ACCEPT_UPDATE = true,
   MAIL_SEND_INFO_UPDATE = true, MAIL_SHOW = true, MAIL_CLOSED = true, EQUIPMENT_SETS_CHANGED = true, CURRENT_SPELL_CAST_CHANGED = true, UNIT_SPELLCAST_SENT = true,
   TRADE_SKILL_SHOW = true, TRADE_SKILL_UPDATE = true,
@@ -111,9 +111,10 @@ end
 STUB_ITEMDB = {}
 local function link(id) return "|cffffffff|Hitem:" .. id .. "::::::::60:::::|h[" .. (STUB_ITEMDB[id] and STUB_ITEMDB[id].name or id) .. "]|h|r" end
 STUB_LINK = link
+STUB_LATE = {} -- [itemID] = true: the game hasn't loaded this item's data yet (its bag slot is known, GetItemInfo isn't)
 local function info(id)
   local i = STUB_ITEMDB[id]
-  if not i then return nil end
+  if not i or STUB_LATE[id] then return nil end
   return i.name, link(id), i.quality, 1, i.minLevel or 1, "", "", i.stack or 20, i.equipLoc or "", 134400, i.sellPrice or 0,
     i.classID, i.subclassID or 0, i.bindType or 0, 0, nil, i.isCrafting or false
 end
@@ -166,6 +167,7 @@ UnitGUID = function(unit) return unit == "player" and (STUB_PLAYER_GUID or "Play
 time = function() return STUB_NOW or 1000000 end
 C_Container = {
   GetContainerNumSlots = function(bag) return STUB_BAGS[bag] and 16 or 0 end,
+  HasContainerItem = function(bag, slot) return slotv(bag, slot) ~= nil end,
   GetContainerNumFreeSlots = function(bag)
     if not STUB_BAGS[bag] or bag < 0 or bag > 4 then return 0, 0 end
     local used = 0
@@ -233,7 +235,9 @@ GetTradeTargetItemLink = function(i) return STUB_TRADE[i] and link(STUB_TRADE[i]
 STUB_TRADE_PLAYER = {}
 GetTradePlayerItemLink = function(i) return STUB_TRADE_PLAYER[i] and link(STUB_TRADE_PLAYER[i]) end
 ClickTradeButton = function(i) STUB_TRADE_PLAYER[i] = nil end
-GetSendMailItemLink = function() return nil end
+STUB_LETTER = {} -- [attachment] = itemID
+GetSendMailItemLink = function(i) return STUB_LETTER[i] and link(STUB_LETTER[i]) end
+ClickSendMailItemButton = function(i) STUB_LETTER[i] = nil end
 ATTACHMENTS_MAX_SEND = 12
 STUB_MERCHANT = {}
 GetMerchantNumItems = function() return #STUB_MERCHANT end

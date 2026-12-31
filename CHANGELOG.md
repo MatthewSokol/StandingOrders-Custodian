@@ -10,6 +10,10 @@ gets its own version, and a release publishes one of them.
 
 - **LagLens reports:** with LagLens installed (optional), its lag snapshots show what Custodian was doing: bag and tint passes and copy scans, buybacks and bank moves per second, the time its tooltip line takes, the start of a buyback or bank-move run as a moment, and its state (buttons drawn on, which window the tints are for, tints and demo on or off). Without LagLens nothing changes.
 
+### Changed
+
+- **Letters fill faster:** each time you put an item on a letter, Custodian searched all your bags for every item already on it, over 150 times for a letter of 12. Now it only does that for an item that may have a copy with a mark of its own. What can't be mailed, traded or destroyed is the same as before.
+
 ## [1.3.0] - 2026-12-19
 
 ### Added

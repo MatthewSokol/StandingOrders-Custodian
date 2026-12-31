@@ -892,6 +892,150 @@ STUB_BAGS[6], STUB_BAGS[4], STUB_NOW = {}, nil, nil
 for k in pairs(cm) do cm[k] = nil end
 A(7201, L.NORMAL)
 
+-- Mailing, trading and destroying: your bags are searched only for an item that may have a marked copy (Copies.lua).
+-- The answer has to be that of a search through every slot (searched, as it was), for every mix of marks.
+do
+  local bags, slots, info, reads = STUB_BAGS, C_Container.GetContainerNumSlots, C_Container.GetContainerItemInfo, 0
+  local this, twin, other = { id = 7201, guid = "Item-0-0-S" }, { id = 7201, guid = "Item-0-0-T" }, { id = 7202, guid = "Item-0-0-U" }
+  STUB_BAGS = { [0] = { this, twin, other } }
+  C_Container.GetContainerNumSlots = function(bag) return STUB_BAGS[bag] and 3 or 0 end -- small bags: there are many mixes
+  C_Container.GetContainerItemInfo = function(...) reads = reads + 1; return info(...) end
+  local function mark(copy, level) cm[copy.guid] = level and { id = copy.id, level = level, owner = "Player-1-0000000A", where = "bags", seen = 1 } or nil end
+  local function searched(id)
+    local best
+    for slot = 1, 3 do
+      local i = C_Container.GetContainerItemInfo(0, slot)
+      if i and i.itemID == id and i.isLocked then best = math.max(best or 0, KS.GetSlotLevel(0, slot)) end
+    end
+    if GetInventoryItemID("player", 9) == id and IsInventoryItemLocked(9) then best = math.max(best or 0, KS.LevelAt(id, KS.ItemLoc(nil, 9))) end
+    return best or KS.GetLevel(id)
+  end
+  local mixes, wrong = 0, nil
+  local function compare(set, item, own, bind)
+    for _, bound in ipairs({ false, true }) do
+      this.bound = bound
+      for out = 1, 5 do -- on its way out: no copy, this one, its twin, both, or this one from an equipment slot
+        this.locked, twin.locked = out == 2 or out >= 4, out == 3 or out == 4
+        if out == 5 then STUB_BAGS[0][1], STUB_EQUIPPED[9] = nil, this end
+        local old, new = searched(7201), KS.LockedCopyLevel(7201)
+        STUB_BAGS[0][1], STUB_EQUIPPED[9] = this, nil
+        mixes = mixes + 1
+        if old ~= new and math.max(old, new) >= L.CONFIRM then wrong = wrong or table.concat({ set, item, own, bind, tostring(bound), out, old, new }, " ") end
+      end
+    end
+  end
+  scan()
+  STUB_SETS[9] = { name = "Test Set", items = { [9] = 7201 } }
+  for _, set in ipairs({ "off", L.LOCK, L.ONME }) do
+    KS.SetSetChoice(9, set)
+    for _, item in ipairs({ L.NORMAL, L.JUNK, L.DISENCHANT, L.MAIL, L.CONFIRM, L.LOCK, L.ONME }) do
+      StandingOrdersCustodianDB.items[7201] = item
+      for _, own in ipairs({ 0, L.JUNK, L.DISENCHANT, L.MAIL, L.NORMAL, L.LOCK, L.ONME }) do -- 0: no copy has its own mark
+        for _, copy in ipairs({ this, twin }) do
+          mark(copy, own > 0 and own)
+          for bind = 0, 2 do -- the item binds when picked up (1), when equipped (2), or its data isn't there yet
+            STUB_LATE[7201], STUB_ITEMDB[7201].bindType = bind == 0, bind
+            compare(set, item, own, bind)
+          end
+          mark(copy, nil)
+        end
+      end
+    end
+  end
+  CHECK("a copy on its way out is as protected as when every slot is searched, in every mix of marks", mixes == 8820 and not wrong, wrong or mixes)
+  local odd
+  for _, action in ipairs({ "mail", "trade", "destroy" }) do
+    for _, level in ipairs({ L.JUNK, L.DISENCHANT, L.MAIL, L.NORMAL, L.LOCK, L.ONME }) do
+      if KS.Guard(7201, nil, action, level) ~= (level >= L.CONFIRM) then odd = action .. " " .. level end
+    end
+  end
+  CHECK("...levels below Confirm, where the two may differ, stop none of the three", not odd, odd)
+  STUB_SETS[9], STUB_LATE[7201], STUB_ITEMDB[7201].bindType, this.locked, twin.locked = nil, nil, 2, nil, nil
+  KS.SetSetChoice(9, "default")
+  A(7201, L.NORMAL)
+  -- By the game's own events: how many of the three stop the item.
+  local function stopped(id)
+    STUB_LETTER[1], STUB_TRADE_PLAYER[1] = id, id
+    FIRE("MAIL_SEND_INFO_UPDATE")
+    FIRE("TRADE_PLAYER_ITEM_CHANGED", 1)
+    STUB_CURSOR = { id = id }
+    StaticPopup_Show("DELETE_ITEM")
+    local n = (STUB_LETTER[1] and 0 or 1) + (STUB_TRADE_PLAYER[1] and 0 or 1) + (STUB_CURSOR and 0 or 1)
+    STUB_LETTER[1], STUB_TRADE_PLAYER[1], STUB_CURSOR = nil, nil, nil
+    return n
+  end
+  mark(other, L.LOCK)
+  other.locked, reads = true, 0
+  for i = 1, 12 do
+    STUB_LETTER[i] = 7201
+    FIRE("MAIL_SEND_INFO_UPDATE")
+    FIRE("MAIL_SEND_INFO_UPDATE")
+  end
+  CHECK("a letter filled with 12 items without a marked copy: no bag slot is read", reads == 0 and #STUB_LETTER == 12, reads)
+  STUB_LETTER = {}
+  CHECK("...an item's marked copy is still found: stopped on a letter, in a trade and before it's destroyed", stopped(7202) == 3 and stopped(7201) == 0)
+  -- A copy that turned into another item and kept its GUID, as a gift may when it's wrapped or opened.
+  STUB_ITEMDB[7204] = { name = "Test Gift", quality = 1, classID = 15, subclassID = 0, stack = 1 }
+  other.id = 7204
+  FIRE("BAG_UPDATE") -- BAG_UPDATE_DELAYED comes next, and 0.3 seconds later the pass over the copies
+  CHECK("a marked copy that turned into another item is stopped from the first bag event on", stopped(7204) == 3)
+  scan()
+  CHECK("...and after the next pass over the copies, which notes the new item", stopped(7204) == 3 and cm["Item-0-0-U"].id == 7204)
+  FIRE("BAG_UPDATE_DELAYED")
+  FIRE("MERCHANT_CLOSED") -- runs a pass at once; the one that's due is still to come
+  other.id = 7202
+  FIRE("BAG_UPDATE_DELAYED")
+  CHECK("...and when it turns while a pass is due and a window closing has just run one", stopped(7202) == 3)
+  RUN_TIMERS()
+  -- It alone can't be read during the pass (its info, its GUID or both; by turns in bag 1 and worn), nor whether its
+  -- slot has an item ("ask"), or no bag shows any slots, or only its own doesn't. A moment later all is there, with no
+  -- bag event.
+  local wornID, guidAt, has, late, stops = GetInventoryItemID, C_Item.GetItemGUID, C_Container.HasContainerItem, "", ""
+  C_Container.GetContainerNumSlots = function(bag) return late ~= "bags" and late ~= "bag " .. bag and STUB_BAGS[bag] and 3 or 0 end
+  C_Container.GetContainerItemInfo = function(bag, slot) reads = reads + 1; if slot < 3 or not late:find("info") then return info(bag, slot) end end
+  GetInventoryItemID = function(...) if not late:find("info") then return wornID(...) end end
+  C_Item.GetItemGUID = function(loc) if (loc.slot or 3) < 3 or not late:find("guid") then return guidAt(loc) end end
+  C_Container.HasContainerItem = function(...) assert(not late:find("ask")); return has(...) end
+  STUB_BAGS[0][3], STUB_BAGS[1] = nil, {}
+  for i, what in ipairs({ "info", "info", "guid", "guid", "info, guid", "info, guid", "info, ask", "bags", "bag 1" }) do
+    if i % 2 == 0 then STUB_BAGS[1][3], STUB_EQUIPPED[9] = nil, other else STUB_BAGS[1][3], STUB_EQUIPPED[9] = other, nil end
+    scan()
+    other.id, late = other.id == 7202 and 7204 or 7202, what
+    scan()
+    late = ""
+    stops = stops .. stopped(other.id)
+  end
+  STUB_BAGS[0][3], STUB_BAGS[1], STUB_EQUIPPED[9], other.id = other, nil, nil, 7202
+  CHECK("...and when it can't be read while the pass goes over it", stops == "333333333", stops)
+  -- Marked from a menu that was opened before it turned; redrawing the mark icons then fails.
+  mark(other, nil)
+  KS.ShowMarkMenu(7202, nil, nil, bagButtons[3])
+  SOCustodianMarkMenu.copy:SetChecked(true)
+  other.id = 7204
+  scan()
+  local redraw = KS.RefreshBagIcons
+  KS.RefreshBagIcons = error
+  pcall(KS.PickMark, L.LOCK)
+  KS.RefreshBagIcons = redraw
+  SOCustodianMarkMenu:Hide()
+  CHECK("...and when its mark comes from a menu that was opened before it turned", stopped(7204) == 3, stopped(7204))
+  RUN_TIMERS()
+  reads = 0
+  CHECK("...once a pass has read it, no bag slot is read for other items again", stopped(7201) == 0 and reads == 0, reads)
+  scan("MERCHANT_SHOW")
+  STUB_BAGS[0][3] = nil
+  scan()
+  CHECK("...and sold as its new item, the buyback knows its mark", KS.BuybackLevel(1, 7204, STUB_LINK(7204)) == L.LOCK)
+  STUB_BAGS[0][3] = other
+  scan("MERCHANT_CLOSED")
+  StandingOrdersCustodianDB.copyMarks = { ["Item-0-0-U"] = { id = 7202, level = L.LOCK } }
+  CHECK("...and with marks no pass has gone over (put back when the tour ends)", stopped(7204) == 3)
+  StandingOrdersCustodianDB.copyMarks = cm
+  mark(other, nil)
+  STUB_BAGS, C_Container.GetContainerNumSlots, C_Container.GetContainerItemInfo = bags, slots, info
+  GetInventoryItemID, C_Item.GetItemGUID, C_Container.HasContainerItem = wornID, guidAt, has
+end
+
 -- Marking per copy: Alt+Click on a soulbound copy marks just it; /soc scope copy does that for any copy that doesn't
 -- stack; the mark menu's This copy only; Alt+Shift+Left-click; the Default marking dropdown.
 local loose, kept = { id = 7201, guid = "Item-0-0-F" }, { id = 7201, guid = "Item-0-0-G", bound = true }

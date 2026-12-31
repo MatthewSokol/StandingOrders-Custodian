@@ -14,6 +14,7 @@
 -- the copy you click. A copy that has a mark of its own is always changed per copy.
 --
 -- StandingOrdersCustodianDB.copyMarks[guid] = { id, link, level, bound, owner, where, seen, left }
+--   id, link: the item it was when last seen (a copy may turn into another item: a gift wrapped or opened)
 --   level  its mark; Normal too, since it overrides the item's mark ("no mark on this copy")
 --   bound  whether the copy was soulbound when it got the mark: a BoE copy marked while unbound loses its Junk,
 --          Mail and Disenchant mark once it's soulbound
@@ -183,6 +184,9 @@ function KS.CopyOwner() return (UnitGUID and UnitGUID("player")) or "?" end
 function KS.SetCopyMark(copy, level, opts)
   local marks = Marks()
   if not (marks and copy and copy.guid) then return end
+  -- The menu or the list may have been opened before the copy turned into another item: the next pass notes what it is
+  -- now. First of all, so that no error further down (redrawing another addon's bag button) can skip it.
+  if KS.QueueCopyPass then KS.QueueCopyPass() end
   local link = copy.link or ItemLink(copy.id)
   if level == nil then
     marks[copy.guid] = nil
@@ -250,6 +254,18 @@ function KS.BuybackLevel(i, id, link)
   return KS.GetLevel(id)
 end
 
+-- Whether a copy of item id may have a mark of its own. While the next pass over the copies is due, or the last one
+-- couldn't read every item (CopyTrack.lua), any marked copy may have turned into one.
+local function MayHaveCopyMark(id)
+  local marks = Marks()
+  if not (marks and next(marks)) then return false end
+  if not (KS.CopyIDsCurrent and KS.CopyIDsCurrent()) then return true end
+  for _, r in pairs(marks) do
+    if r.id == id then return true end
+  end
+  return false
+end
+
 -- The level of the copy of item id that's on its way out of your bags: picked up (to destroy it), attached to a
 -- mail or put in the trade window; its bag or equipment slot shows as locked meanwhile. With no such copy found,
 -- the item's mark. KS.CopyBags: your bags and the reagent bag, and the bank's while it's open.
@@ -263,8 +279,12 @@ function KS.CopyBags()
   end
   return bags
 end
+-- A full letter asks more than 100 times while it's filled, so your bags are searched only for an item that may have a
+-- marked copy. Without one the item's level will do: only a soulbound copy can differ from it (see the top), and then
+-- both are below Confirm, which the guards that ask here (destroy, mail, trade) let through.
 function KS.LockedCopyLevel(id)
   if not id then return NORMAL end
+  if not MayHaveCopyMark(id) then return KS.GetLevel(id) end
   local best
   for _, bag in ipairs(KS.CopyBags()) do
     for slot = 1, (C_Container.GetContainerNumSlots(bag) or 0) do
