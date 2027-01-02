@@ -4,7 +4,7 @@
 Standing Orders: Custodian
 
 ## Summary
-Lock the items you care about so they can't be sold, disenchanted, destroyed, traded or mailed by accident, and mark junk to sell.
+Mark items Junk, Mail or Locked so they're never sold, disenchanted, destroyed, traded or mailed by accident. Auto-marks your junk.
 
 ## Keywords
 primary: item lock
